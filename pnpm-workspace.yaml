@@ -1,0 +1,2 @@
+patchedDependencies:
+  "@margoengine/brep@1.0.1": patches/@margoengine__brep@1.0.1.patch

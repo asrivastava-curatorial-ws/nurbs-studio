@@ -1,0 +1,47 @@
+' Meshes: filled curves, borders, parts, cutting, colours; and what of points thrown on them.
+Dim a, b, c, m, n, x, y, z, v, i, box, two, flat
+
+' ---- filled curves, borders
+a = Rhino.AddPolyline(Array(Array(0,0,0), Array(6,0,0), Array(6,4,0), Array(3,4,0), Array(3,8,0), Array(0,8,0), Array(0,0,0)))
+m = Rhino.AddPlanarMesh(a) : n = Rhino.MeshPolyline(a)
+P "planar", Array(Rhino.IsMesh(m), Rhino.MeshArea(m)(1), Rhino.MeshArea(n)(1), Rhino.MeshVertexCount(n), Rhino.MeshFaceCount(n), Rhino.IsObject(a), Rhino.MeshPolyline(Rhino.AddCircle(Rhino.WorldXYPlane(), 3)))
+x = Rhino.DuplicateMeshBorder(n)
+P "border", Array(UBound(x) + 1, Rhino.CurveLength(x(0)), Rhino.IsCurveClosed(x(0)))
+m = Rhino.AddPlanarMesh(Rhino.AddCircle(Rhino.WorldXYPlane(), 3), True)
+P "disc", Array(Round(Rhino.MeshArea(m)(1), 1), Round(9 * Rhino.Pi(), 1), Rhino.IsMeshManifold(m))
+
+' ---- parts
+v = Array(Array(0,0,0), Array(1,0,0), Array(1,1,0), Array(0,1,0), Array(5,0,0), Array(6,0,0), Array(6,1,0), Array(5,1,0))
+two = Rhino.AddMesh(v, Array(Array(0,1,2,3), Array(4,5,6,7)))
+x = Rhino.ExplodeMeshes(Array(two))
+P "explode", Array(UBound(x) + 1, Rhino.MeshFaceCount(x(0)), Rhino.IsObject(two), Rhino.ExplodeMeshes(Array(x(0))), UBound(Rhino.ExplodeMeshes(Array(two), True)) + 1, Rhino.IsObject(two))
+m = Rhino.AddMesh(Array(Array(0,0,0), Array(1,0,0), Array(0,1,0), Array(0,-1,0), Array(0,0,1)), Array(Array(0,1,2), Array(0,1,3), Array(0,1,4)))
+P "manifold", Array(Rhino.IsMeshManifold(m), Rhino.IsMeshManifold(x(1)))
+P "facesat", Array(Rhino.MeshVertexFaces(m, 0), Rhino.MeshVertexFaces(m, 4), Rhino.MeshVertexFaces(m, 9))
+
+' ---- colours
+P "colours", Array(Rhino.MeshHasVertexColors(m), Rhino.MeshVertexColors(m), Rhino.MeshVertexColors(m, Array(vbRed, vbGreen, vbBlue, RGB(1,2,3), vbWhite)), Rhino.MeshVertexColors(m), Rhino.MeshHasVertexColors(m), Rhino.MeshVertexColors(m, Array(vbRed)), UBound(Rhino.MeshVertexColors(m, Null)) + 1, Rhino.MeshHasVertexColors(m))
+
+' ---- where they meet, and cutting
+box = Rhino.AddBox(Array(Array(0,0,0), Array(4,0,0), Array(4,4,0), Array(0,4,0), Array(0,0,4), Array(4,0,4), Array(4,4,4), Array(0,4,4)))
+Rhino.Command "Mesh " & box & " Enter 0.1", False
+a = Rhino.LastCreatedObjects()(0)
+b = Rhino.MoveObject(Rhino.CopyObject(a), Array(2,2,2))
+P "boxes", Array(Rhino.IsMesh(a), Rhino.MeshVolume(a)(1))
+x = Rhino.MeshMeshIntersection(a, b)
+P "meet", Array(UBound(x) + 1 > 0, Rhino.PointArrayBoundingBox(Rhino.JoinArrays(x(0), x(0)))(0))
+P "apart", Rhino.MeshMeshIntersection(a, two)
+x = Rhino.MeshBooleanSplit(a, b, False)
+P "split", Array(UBound(x) + 1, Rhino.MeshVolume(x(0))(1), Rhino.MeshVolume(x(1))(1), Rhino.IsObject(a))
+P "splitall", Array(UBound(Rhino.MeshBooleanSplit(a, b)) + 1, Rhino.IsObject(a), Rhino.IsObject(b), IsArray(Rhino.MeshBooleanSplit(b, x(1), False)))
+
+' ---- to NURBS, and outlines
+y = Rhino.MeshToNurb(b)
+P "nurb", Array(UBound(y) + 1, Rhino.IsObjectSolid(y(0)), Rhino.SurfaceVolume(y(0))(0), Rhino.IsObject(b), Rhino.IsBrep(Rhino.MeshToNurb(b, True, True)(0)), Rhino.IsObject(b))
+z = Rhino.AddMesh(Array(Array(0,0,3), Array(6,0,3), Array(6,2,5), Array(0,2,5)), Array(Array(0,1,2,3)))
+x = Rhino.MeshOutline(Array(z), "Top")
+P "outline", Array(UBound(x) + 1, Rhino.CurveLength(x(0)), Rhino.CurveStartPoint(x(0))(2))
+
+' ---- points thrown on
+flat = Rhino.AddMesh(Array(Array(0,0,0), Array(10,0,0), Array(10,10,0), Array(0,10,0)), Array(Array(0,1,2,3)))
+P "throw", Array(Rhino.ProjectPointToMesh(Array(3,4,9), flat, Array(0,0,-1)), Rhino.ProjectPointToMesh(Array(Array(1,2,-5), Array(20,2,5), Array(2,3,5)), Array(flat), Array(0,0,1)), Rhino.ProjectPointToMesh(Array(50,4,9), flat, Array(0,0,-1)))

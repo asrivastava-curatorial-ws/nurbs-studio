@@ -1,0 +1,70 @@
+' Moving, copying, turning, scaling, mirroring and shearing objects; asking for objects.
+Dim ln, pt, c1, c2, both, ball, made
+ln = Rhino.AddLine(Array(0,0,0), Array(10,0,0)) : Rhino.ObjectName ln, "rail"
+pt = Rhino.AddPoint(Array(1,0,0)) : Rhino.ObjectName pt, "dot"
+
+P "move", Array(Rhino.MoveObject(ln, Array(0,5,0)) = ln, Rhino.CurveStartPoint(ln), Rhino.MoveObject(ln, Array(0,5,0), Array(0,0,0)) = ln, Rhino.CurveStartPoint(ln))
+both = Rhino.MoveObjects(Array(ln, pt), Array(0,0,1))
+P "movemany", Array(UBound(both) + 1, Rhino.CurveEndPoint(ln), Rhino.PointCoordinates(pt), Rhino.MoveObject("nothing", Array(1,0,0)))
+Rhino.MoveObjects Array(ln, pt), Array(0,0,1), Array(0,0,0)
+
+c1 = Rhino.CopyObject(ln)
+c2 = Rhino.CopyObject(ln, Array(0,0,5))
+both = Rhino.CopyObjects(Array(ln, pt), Array(1,1,1))
+P "copy", Array(c1 <> ln, Rhino.CurveStartPoint(c1), Rhino.CurveStartPoint(c2), UBound(both) + 1, Rhino.PointCoordinates(both(1)), Rhino.ObjectName(c2), UBound(Rhino.AllObjects()) + 1)
+Rhino.DeleteObjects Array(c1, c2) : Rhino.DeleteObjects both
+
+P "rotate", Array(Rhino.RotateObject(ln, Array(0,0,0), 90) = ln, Rhino.CurveEndPoint(ln), Rhino.RotateObject(ln, Array(0,0,0), 90, Array(1,0,0)) = ln, Rhino.CurveEndPoint(ln))
+c1 = Rhino.RotateObject(ln, Array(0,0,0), -90, Array(1,0,0), True)
+P "rotatecopy", Array(c1 <> ln, Rhino.CurveEndPoint(c1), Rhino.CurveEndPoint(ln), UBound(Rhino.RotateObjects(Array(ln, c1), Array(0,0,0), 360)) + 1)
+Rhino.DeleteObject ln : ln = c1 : Rhino.RotateObject ln, Array(0,0,0), -90
+
+P "scale", Array(Rhino.ScaleObject(ln, Array(0,0,0), 2) = ln, Rhino.CurveEndPoint(ln), Rhino.ScaleObject(ln, Array(10,0,0), Array(0.5, 1, 1)) = ln, Rhino.CurveStartPoint(ln), Rhino.CurveEndPoint(ln))
+c1 = Rhino.ScaleObjects(Array(ln, pt), Array(0,0,0), 3, True)
+P "scalecopy", Array(UBound(c1) + 1, Rhino.CurveLength(c1(0)), Rhino.PointCoordinates(c1(1)), Rhino.CurveLength(ln))
+Rhino.DeleteObjects c1
+
+P "mirror", Array(Rhino.MirrorObject(pt, Array(0,0,0), Array(0,10,0)) = pt, Rhino.PointCoordinates(pt))
+c1 = Rhino.MirrorObjects(Array(pt), Array(0,0,0), Array(10,0,0), True)
+P "mirrorcopy", Array(Rhino.PointCoordinates(c1(0)), Rhino.PointCoordinates(pt), Rhino.MirrorObject(pt, Array(0,0,0), Array(0,0,0)))
+Rhino.DeleteObjects c1 : Rhino.MirrorObject pt, Array(0,0,0), Array(0,10,0)
+
+c1 = Rhino.AddLine(Array(0,0,0), Array(0,10,0))
+P "shear", Array(Rhino.ShearObject(c1, Array(0,0,0), Array(10,0,0), 45) = c1, Rhino.CurveEndPoint(c1), UBound(Rhino.ShearObjects(Array(c1), Array(0,0,0), Array(10,0,0), -45)) + 1, Rhino.CurveEndPoint(c1))
+Rhino.DeleteObject c1
+
+P "transform", Array(Rhino.TransformObject(pt, Rhino.XformTranslation(Array(0,0,7))) = pt, Rhino.PointCoordinates(pt))
+c1 = Rhino.TransformObjects(Array(pt), Rhino.XformScale(2), True)
+P "transformcopy", Array(Rhino.PointCoordinates(c1(0)), Rhino.PointCoordinates(pt))
+Rhino.DeleteObjects c1 : Rhino.TransformObject pt, Rhino.XformTranslation(Array(0,0,-7))
+
+c1 = Rhino.AddLine(Array(0,0,0), Array(2,0,0))
+P "orient2", Array(Rhino.OrientObject(c1, Array(Array(0,0,0), Array(2,0,0)), Array(Array(5,5,0), Array(5,9,0))) = c1, Rhino.CurveStartPoint(c1), Rhino.CurveEndPoint(c1))
+c2 = Rhino.OrientObject(c1, Array(Array(5,5,0), Array(5,7,0)), Array(Array(0,0,0), Array(8,0,0)), 1 + 2)
+P "orientscale", Array(c2 <> c1, Rhino.CurveStartPoint(c2), Rhino.CurveEndPoint(c2))
+Rhino.OrientObject c2, Array(Array(0,0,0), Array(1,0,0), Array(0,1,0)), Array(Array(0,0,0), Array(0,1,0), Array(0,0,1))
+P "orient3", Array(Rhino.CurveStartPoint(c2), Rhino.CurveEndPoint(c2))
+Rhino.DeleteObjects Array(c1, c2)
+
+P "inbox", Array(Rhino.IsObjectInBox(ln, Rhino.BoundingBox(ln)), Rhino.IsObjectInBox(ln, Array(Array(-1,-1,-1), Array(5,1,1))), Rhino.IsObjectInBox(ln, Array(Array(-1,-1,-1), Array(5,1,1)), False), Rhino.IsObjectInBox(ln, Array(Array(50,50,50), Array(60,60,60)), False))
+
+' A solid moves, turns and scales as any object does.
+ball = Rhino.AddSphere(Array(0,0,0), 2)
+P "solid", Array(Rhino.IsObjectSolid(ball), Rhino.IsObjectSolid(ln), Rhino.SurfaceVolume(ball)(0), Rhino.MoveObject(ball, Array(10,0,0)) = ball, Rhino.BoundingBox(ball)(0), Rhino.ScaleObject(ball, Array(10,0,0), 2) = ball, Rhino.SurfaceVolume(ball)(0), Rhino.BoundingBox(ball)(6))
+c1 = Rhino.CopyObject(ball, Array(0,20,0))
+P "solidcopy", Array(Rhino.BoundingBox(c1)(0), Rhino.SurfaceVolume(c1)(0), Rhino.RotateObject(c1, Array(0,0,0), 90) = c1, Rhino.BoundingBox(c1)(0))
+Rhino.DeleteObjects Array(ball, c1)
+
+' Asking for objects: the answers are given after RunScript, in order.
+P "getobject", Array(Rhino.GetObject("Pick the rail", 4) = ln, Rhino.GetObject("Pick a point", 1, False, True) = pt, Rhino.IsObjectSelected(pt))
+Rhino.UnselectAllObjects
+both = Rhino.GetObjects("Pick both")
+P "getobjects", Array(UBound(both) + 1, UBound(Rhino.GetObjects("Curves only", 4)) + 1)
+made = Rhino.GetObjectEx("Click the rail", 4)
+P "getobjectex", Array(made(0) = ln, made(1), made(2), made(3), made(4))
+made = Rhino.GetObjectsEx("Click some")
+P "getobjectsex", Array(UBound(made) + 1, made(0)(0) = ln, made(1)(0) = pt, made(1)(3))
+P "getcoords", Rhino.GetPointCoordinates("Pick points")
+Rhino.SelectObject pt
+P "preselect", Array(Rhino.GetObject("Taken as selected", 0, True) = pt, Rhino.SelectedObjects(), Rhino.SelectObjects(Array(pt, ln)), UBound(Rhino.GetObjects("Taken as selected", 0, False, True, True)) + 1, UBound(Rhino.SelectedObjects()) + 1)
+P "window", TypeName(Rhino.WindowPick(Array(-100,-100,0), Array(100,100,0)))

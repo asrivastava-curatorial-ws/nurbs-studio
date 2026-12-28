@@ -1,0 +1,11 @@
+Dim strSph, strWall, strHill, arr
+strSph = Rhino.AddSphere(Array(0,0,0), 5)
+strWall = Rhino.AddSrfPt(Array(Array(-30,20,-30), Array(30,20,-30), Array(30,20,30), Array(-30,20,30)))
+arr = Rhino.ShootRay(Array(strSph, strWall), Array(-10,3,0), Array(1,0,0), 2)
+P "ray", arr
+P "project down", Rhino.ProjectPointToSurface(Array(Array(3,0,20)), strSph, Array(0,0,-1))
+P "project from inside", Rhino.ProjectPointToSurface(Array(3,0,0), Array(strSph), Array(0,0,1))
+strHill = Rhino.AddSrfPtGrid(Array(3, 3), Array(Array(40,0,0), Array(40,10,2), Array(40,20,0), Array(50,0,2), Array(50,10,8), Array(50,20,2), Array(60,0,0), Array(60,10,2), Array(60,20,0)))
+P "onto the hill", Rhino.ProjectPointToSurface(Array(Array(50,10,50), Array(45,5,50)), strHill, Array(0,0,-1))
+P "misses", Rhino.ProjectPointToSurface(Array(Array(100,100,50)), strHill, Array(0,0,-1))
+P "ray misses", Rhino.ShootRay(Array(strSph), Array(-10,30,0), Array(1,0,0))

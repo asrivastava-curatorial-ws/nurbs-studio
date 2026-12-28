@@ -1,0 +1,19 @@
+# The same line ends everywhere: a checkout on Windows would otherwise change the texts that
+# are compared, patched and checked byte by byte.
+* text=auto eol=lf
+
+# As the program that made them wrote them, line ends and all.
+tests/unit/fixtures/cad/*.sat -text
+tests/unit/fixtures/cad/*.x_t -text
+
+*.png binary
+*.ico binary
+*.icns binary
+*.whl binary
+*.dll binary
+*.exe binary
+*.gha binary
+*.rhp binary
+*.FCStd binary
+*.f3d binary
+*.SLDPRT binary

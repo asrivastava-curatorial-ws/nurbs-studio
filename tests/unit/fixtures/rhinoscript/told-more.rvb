@@ -1,0 +1,44 @@
+' What methods take beyond the usual: pieces of curves, spacings, ends, sides, fonts, colours.
+Dim k, a, b, c, d, x, i, s
+
+' ---- a line and an arc joined, asked of one piece
+k = Rhino.JoinCurves(Array(Rhino.AddLine(Array(0,0,0), Array(10,0,0)), Rhino.AddArc3Pt(Array(10,0,0), Array(10,8,0), Array(14,4,0))), True)(0)
+P "pieces", Array(Rhino.IsPolyCurve(k), Rhino.PolyCurveCount(k), Rhino.IsLine(k), Rhino.IsLine(k, 0), Rhino.IsLine(k, 1), Rhino.IsArc(k, 1), Rhino.ArcRadius(k, 1), Rhino.ArcCenterPoint(k, 1), Rhino.CurveEndPoint(k, 0), Rhino.CurveMidPoint(k, 0), Rhino.CurveMidPoint(k, 1), Rhino.CurveDegree(k, 0), Rhino.CurveLength(k, 0), Rhino.ArcAngle(k, 1), Rhino.CurveEndPoint(k, 2), Rhino.CurveEndPoint(k, -1))
+P "poly", Array(Rhino.IsPolyCurve(Rhino.AddPolyline(Array(Array(0,0,0), Array(1,0,0), Array(1,1,0)))), Rhino.PolyCurveCount(Rhino.AddPolyline(Array(Array(0,0,0), Array(1,0,0), Array(1,1,0)))))
+
+' ---- curves through points
+s = Array(Array(0,0,0), Array(4,3,0), Array(9,-1,0), Array(12,4,0))
+a = Rhino.AddInterpCurve(s, 3, 1, Array(0,1,0), Array(1,0,0))
+P "ends", Array(Rhino.CurveTangent(a, Rhino.CurveDomain(a)(0)), Rhino.CurveTangent(a, Rhino.CurveDomain(a)(1)), Rhino.IsPointOnCurve(a, Array(9,-1,0)))
+b = Rhino.AddInterpCurveEx(s, 3, 4)
+P "round", Array(Rhino.IsCurveClosed(b), Rhino.IsCurvePeriodic(b), Rhino.IsPointOnCurve(b, Array(12,4,0)), Rhino.CurveLength(b) > Rhino.CurveLength(a), Rhino.AddInterpCurve(s, 3, 9))
+c = Rhino.AddLine(Array(0,0,0), Array(5,0,0))
+P "start", Array(Rhino.CurveStartPoint(c, -1, Array(1,1,0)), Rhino.CurveLength(c))
+c = Rhino.AddLine(Array(0,0,0), Array(5,0,0))
+Rhino.ExtendCurvePoint c, 1, Array(10,5,0), 1
+P "arcon", Array(Rhino.CurveEndPoint(c), Round(Rhino.CurveLength(c) - 5, 4), Round(2.5 * Rhino.Pi(), 4))
+Rhino.ExtendCurvePoint c, 0, Array(-4,2,0), 2
+P "smoothon", Array(Rhino.CurveStartPoint(c), Rhino.PolyCurveCount(c))
+d = Rhino.AddCurve(Array(Array(0,0,0), Array(1,2,0), Array(3,2,0), Array(5,0,0)))
+P "knots", Array(Rhino.CurveKnotCount(d), Rhino.InsertCurveKnot(d, Rhino.CurveDomain(d)(1) * 0.25, True), Rhino.CurveKnotCount(d))
+x = Rhino.ConvertCurveToPolyline(d, 5, 0.1) : i = Rhino.ConvertCurveToPolyline(d, 0, 0.5, False, 0, 0.5)
+P "topoly", Array(Rhino.CurvePointCount(x) > 12, Rhino.CurveLength(i) / 0.5 <= Rhino.CurvePointCount(i))
+P "seen", Array(Rhino.PlanarCurveCollision(Rhino.AddLine(Array(-5,0,3), Array(5,0,3)), Rhino.AddLine(Array(0,-5,0), Array(0,5,0))), Rhino.PlanarCurveCollision(Rhino.AddLine(Array(-5,0,3), Array(5,0,3)), Rhino.AddLine(Array(0,-5,0), Array(0,5,0)), Rhino.WorldXYPlane()))
+
+' ---- surfaces
+a = Rhino.AddPlaneSurface(Rhino.WorldXYPlane(), 10, 10)
+x = Rhino.OffsetSurface(a, 2, , True)
+P "sides", Array(UBound(x) + 1, Rhino.BoundingBox(x(0))(0)(2), Rhino.BoundingBox(x(1))(0)(2))
+P "solid", Array(Rhino.IsObjectSolid(Rhino.OffsetSurface(a, 2, , False, True)), Rhino.SurfaceVolume(Rhino.OffsetSurface(a, 2, , False, True))(0))
+b = Rhino.AddPlanarSrf(Array(Rhino.AddCircle(Rhino.WorldXYPlane(), 5), Rhino.AddCircle(Rhino.WorldXYPlane(), 2)))(0)
+P "rims", Array(UBound(Rhino.DuplicateSurfaceBorder(b)) + 1, Rhino.CurveLength(Rhino.DuplicateSurfaceBorder(b, 1)(0)), Rhino.CurveLength(Rhino.DuplicateSurfaceBorder(b, 2)(0)), Rhino.DuplicateSurfaceBorder(a, 2))
+i = Array(Rhino.AddCircle(Rhino.WorldXYPlane(), 5), Rhino.AddCircle(Rhino.MovePlane(Rhino.WorldXYPlane(), Array(0,0,4)), 3), Rhino.AddCircle(Rhino.MovePlane(Rhino.WorldXYPlane(), Array(0,0,9)), 5))
+P "tip", Array(Rhino.BoundingBox(Rhino.AddLoftSrf(i, Array(0,0,-3), Array(0,0,12))(0))(6)(2), Round(Rhino.SurfaceArea(Rhino.AddLoftSrf(i, , , 2)(0))(0), 2), Round(8 * Rhino.Pi() * (Sqr(20) + Sqr(29)), 2), Rhino.SurfaceArea(Rhino.AddLoftSrf(i, , , 1)(0))(0) > Rhino.SurfaceArea(Rhino.AddLoftSrf(i)(0))(0), Rhino.AddLoftSrf(i, , , 8))
+x = Rhino.AddLoftSrf(Array(Rhino.AddCircle(Rhino.MovePlane(Rhino.WorldZXPlane(), Array(20,0,0)), 2), Rhino.AddCircle(Rhino.MovePlane(Rhino.WorldYZPlane(), Array(0,20,0)), 2), Rhino.AddCircle(Rhino.MovePlane(Rhino.WorldZXPlane(), Array(-20,0,0)), 2), Rhino.AddCircle(Rhino.MovePlane(Rhino.WorldYZPlane(), Array(0,-20,0)), 2)), , , 0, 1, 12, True)
+P "ringloft", Array(Rhino.IsSurfaceClosed(x(0), 1), Rhino.IsSurfacePeriodic(x(0), 1))
+
+' ---- clouds and words
+x = Rhino.AddPointCloud(Array(Array(0,0,0), Array(1,0,0)), Array(vbRed, vbBlue))
+P "cloud", Array(Rhino.PointCloudPointColors(x), Rhino.AddPointCloud(Array(Array(0,0,0), Array(1,0,0)), Array(vbRed)))
+x = Rhino.AddText("Gears", Rhino.MovePlane(Rhino.WorldYZPlane(), Array(1,0,0)), 5, "Times New Roman", 3, 2)
+P "words", Array(Rhino.TextObjectFont(x), Rhino.TextObjectStyle(x), Rhino.TextObjectPlane(x)(3), Rhino.CreateColor(1, 2, 3, 200), Rhino.PointCoordinates(Rhino.AddPoint(1, 2, 3)))

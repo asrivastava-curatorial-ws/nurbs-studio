@@ -1,0 +1,9 @@
+380 ['ActiveSpace', 'AnalysisStyle', 'AngleDisplayMode', 'AngularDimension'] True False
+Dictionary HashSet ICollection IDictionary IEnumerable IList IReadOnlyList ISet KeyNotFoundException KeyValuePair List Queue RhinoList SortedDictionary SortedList SortedSet Stack
+['Collections', 'Display', 'DocObjects', 'Geometry', 'Input', 'RhinoApp', 'RhinoDoc', 'RhinoMath', 'RhinoObject', 'Runtime']
+28
+caught a value
+caught an argument
+no such key 'a'
+1,2,3 2 3.141592653589793 [1, 2]
+The script ran.

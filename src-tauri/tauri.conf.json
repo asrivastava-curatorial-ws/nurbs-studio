@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "NURBS Studio",
+  "mainBinaryName": "nurbs-studio",
+  "version": "../package.json",
+  "identifier": "app.nurbsstudio.desktop",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5183",
+    "beforeDevCommand": "pnpm dev",
+    "beforeBuildCommand": "pnpm build"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [],
+    "security": {
+      "csp": null,
+      "capabilities": ["default"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "GraphicsAndDesign",
+    "shortDescription": "NURBS modeller with a node graph",
+    "longDescription": "NURBS Studio is an open-source, offline modeller for curves, surfaces, solids, meshes and SubD, driven by typed commands in the manner of Rhino, with a node graph in the manner of Grasshopper. It opens and saves Rhino .3dm, STEP, IGES, DWG and SketchUp files, reads SolidWorks and Parasolid parts, opens Grasshopper .gh and .ghx definitions, runs scripts in Python, RhinoScript, C# and VB.NET, plugins of your own and many .gha and .rhp plugins written in C#, writes STL and 3MF for 3D printing, draws layouts to print as vector PDF, and ray-traces pictures with Blender's Cycles engine, which is packed inside it. Everything works offline.",
+    "copyright": "Copyright (c) 2026 Abhisht Srivastava. MIT licence.",
+    "licenseFile": "../LICENSE",
+    "resources": {
+      "resources/cycles/": "cycles/"
+    },
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "linux": {
+      "deb": {
+        "section": "graphics",
+        "depends": ["libsm6", "libice6", "libgl1", "libxi6", "libxfixes3", "libxrender1", "libxkbcommon0"]
+      },
+      "rpm": {
+        "release": "1",
+        "depends": ["libSM.so.6()(64bit)", "libICE.so.6()(64bit)", "libGL.so.1()(64bit)", "libXi.so.6()(64bit)", "libXfixes.so.3()(64bit)", "libXrender.so.1()(64bit)", "libxkbcommon.so.0()(64bit)"]
+      }
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    },
+    "publisher": "NURBS Studio"
+  }
+}

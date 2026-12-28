@@ -1,0 +1,37 @@
+' Hatches and their patterns; blocks and their instances.
+Dim sq, hole, far, h, hh, x, b, c, i, j, k, m, names
+
+' ---- hatches
+sq = Rhino.AddPolyline(Array(Array(0,0,0), Array(20,0,0), Array(20,10,0), Array(0,10,0), Array(0,0,0)))
+hole = Rhino.AddCircle(Rhino.MovePlane(Rhino.WorldXYPlane(), Array(5,5,0)), 2)
+far = Rhino.AddCircle(Rhino.MovePlane(Rhino.WorldXYPlane(), Array(50,5,0)), 4)
+P "patterns", Array(Rhino.HatchPatternCount(), Rhino.IsHatchPattern("solid"), Rhino.IsHatchPattern("Wobble"), Rhino.CurrentHatchPattern(), Rhino.IsHatchPatternCurrent("Lines"), Rhino.IsHatchPatternReference("Solid"), Rhino.HatchPatternFillType("Solid"), Rhino.HatchPatternFillType("Lines"), Rhino.HatchPatternDescription("Cross"))
+h = Rhino.AddHatch(sq, "Solid")
+P "hatch", Array(Rhino.IsHatch(h), Rhino.IsHatch(sq), Rhino.HatchPattern(h), Rhino.HatchPattern(h, "Lines"), Rhino.HatchPattern(h), Rhino.HatchScale(h), Rhino.HatchScale(h, 2), Rhino.HatchScale(h), Rhino.HatchRotation(h), Rhino.HatchRotation(h, 30), Rhino.HatchRotation(h), Rhino.AddHatch(sq, "Wobble"))
+hh = Rhino.AddHatches(Array(sq, hole, far), "Solid")
+P "holes", UBound(hh) + 1
+x = Rhino.ExplodeHatch(hh(0))
+P "explode", Array(UBound(x) + 1, Round(Rhino.SurfaceArea(x(0))(0) - (200 - 4 * Rhino.Pi()), 1), Rhino.IsObject(hh(0)))
+x = Rhino.ExplodeHatch(h, True)
+P "lines", Array(UBound(x) > 2, Rhino.IsLine(x(0)), Rhino.IsObject(h))
+P "current", Array(Rhino.CurrentHatchPattern("Solid"), Rhino.CurrentHatchPattern(), Rhino.HatchPattern(Rhino.AddHatch(far)), UBound(Rhino.HatchPatternNames()) + 1 = Rhino.HatchPatternCount())
+
+' ---- blocks
+Rhino.DeleteObjects Rhino.AllObjects()
+b = Rhino.AddBox(Array(Array(0,0,0), Array(2,0,0), Array(2,3,0), Array(0,3,0), Array(0,0,4), Array(2,0,4), Array(2,3,4), Array(0,3,4)))
+c = Rhino.AddPoint(Array(1,1,1))
+P "add", Array(Rhino.BlockCount(), Rhino.AddBlock(Array(b, c), Array(0,0,0), "Brick"), Rhino.IsObject(b), Rhino.BlockCount(), Rhino.BlockNames(), Rhino.IsBlock("brick"), Rhino.IsBlock("Tile"), Rhino.BlockObjectCount("Brick"), UBound(Rhino.BlockObjects("Brick")) + 1)
+i = Rhino.InsertBlock("Brick", Array(10,0,0))
+j = Rhino.InsertBlock("Brick", Array(20,0,0), 2, 90)
+k = Rhino.InsertBlock2("Brick", Rhino.XformTranslation(Array(0,30,0)))
+P "insert", Array(Rhino.IsBlockInstance(i), Rhino.IsBlockInstance(b), Rhino.BlockInstanceName(j), Rhino.BlockInstanceInsertPoint(i), Rhino.BlockInstanceInsertPoint(j), Rhino.BlockInstanceInsertPoint(k))
+P "place", Rhino.BlockInstanceXform(j)
+P "box", Array(Rhino.BoundingBox(j)(0), Rhino.BoundingBox(j)(6))
+P "count", Array(Rhino.BlockInstanceCount("Brick"), UBound(Rhino.BlockInstances("Brick")) + 1, Rhino.IsBlockInUse("Brick"), Rhino.BlockDescription("Brick"), Rhino.BlockDescription("Brick", "Two by three by four"), Rhino.BlockDescription("Brick"))
+P "nest", Array(Rhino.AddBlock(Array(i, j), Array(10,0,0), "Pair", True), Rhino.BlockContainers("Brick"), Rhino.BlockContainerCount("Brick"), Rhino.BlockInstanceCount("Brick"), Rhino.BlockInstanceCount("Brick", 1), Rhino.BlockInstanceCount("Brick", 2), Rhino.IsBlockInUse("Pair"), Rhino.DeleteBlock("Brick"))
+m = Rhino.InsertBlock("Pair", Array(0,0,0))
+P "within", Array(Rhino.BlockInstanceCount("Brick", 0), Rhino.BlockInstanceCount("Brick", 1), Rhino.IsBlockInUse("Pair"), Rhino.BoundingBox(m)(0), Rhino.BoundingBox(m)(6))
+x = Rhino.ExplodeBlockInstance(m, True)
+P "explode", Array(UBound(x) + 1, Rhino.IsObject(m), Rhino.IsBlockInstance(x(0)))
+P "rename", Array(Rhino.RenameBlock("Brick", "Stone"), Rhino.BlockInstanceName(k), Rhino.IsBlock("Brick"), Rhino.IsBlockEmbedded("Stone"), Rhino.IsBlockReference("Stone"), Rhino.BlockPath("Stone"), Rhino.BlockStatus("Stone"))
+P "delete", Array(Rhino.DeleteBlock("Pair"), Rhino.DeleteBlock("Stone"), Rhino.IsObject(k), Rhino.BlockCount())

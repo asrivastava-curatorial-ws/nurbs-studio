@@ -1,0 +1,6 @@
+ray [[-10 3 0] [-4 3 0] [-8.9583 20 0]]
+project down [[3 0 4]]
+project from inside [[3 0 4] [3 0 -4]]
+onto the hill [[50 10 8] [45 5 5.25]]
+misses Null
+ray misses Null

@@ -1,0 +1,40 @@
+' Dimensions, their styles, leaders and text.
+Dim a, b, r, d, l, t, dt, s, x, i, names
+
+' ---- dimensions
+a = Rhino.AddAlignedDimension(Array(0,0,0), Array(30,40,0), Array(0,50,0))
+b = Rhino.AddLinearDimension(Rhino.WorldXYPlane(), Array(0,0,0), Array(30,40,0), Array(15,-10,0))
+l = Rhino.AddLeader(Array(Array(0,0,0), Array(10,10,0), Array(20,10,0)), , "Drill here")
+P "value", Array(Rhino.DimensionValue(a), Rhino.DimensionText(a), Rhino.DimensionValue(b), Rhino.DimensionText(b))
+P "kinds", Array(Rhino.IsDimension(a), Rhino.IsAlignedDimension(a), Rhino.IsLinearDimension(a), Rhino.IsAlignedDimension(b), Rhino.IsLinearDimension(b), Rhino.IsDimension(l), Rhino.IsLeader(l), Rhino.IsLeader(a))
+Rhino.Command "Circle 100,0,0 25", False
+x = Rhino.LastCreatedObjects()(0)
+Rhino.Command "DimRadius " & x & ";125,0,0 140,20,0", False
+r = Rhino.LastCreatedObjects()(0)
+Rhino.Command "DimDiameter " & x & ";125,0,0 140,-20,0", False
+d = Rhino.LastCreatedObjects()(0)
+P "round", Array(Rhino.IsRadialDimension(r), Rhino.IsDiameterDimension(r), Rhino.IsDiameterDimension(d), Rhino.IsRadialDimension(d), Rhino.DimensionValue(r), Rhino.DimensionValue(d), Rhino.IsAngularDimension(d), Rhino.IsOrdinateDimension(d))
+P "usertext", Array(Rhino.DimensionUserText(a), Rhino.DimensionUserText(a, "about <>"), Rhino.DimensionUserText(a), Rhino.DimensionText(a), Rhino.DimensionUserText(a, ""), Rhino.DimensionText(a))
+P "leader", Array(Rhino.LeaderText(l), Rhino.LeaderText(l, "Tap M6"), Rhino.LeaderText(l), Rhino.LeaderText(a))
+
+' ---- styles
+P "styles", Array(Rhino.DimStyleCount(), Rhino.DimStyleNames(), Rhino.CurrentDimStyle(), Rhino.AddDimStyle("Shop"), Rhino.AddDimStyle(), Rhino.DimStyleCount(), Rhino.IsDimStyle("shop"), Rhino.IsDimStyle("None"), Rhino.IsDimStyleReference("Shop"), Rhino.DimStyleNames(True))
+P "use", Array(Rhino.DimensionStyle(a), Rhino.DimensionStyle(a, "Shop"), Rhino.DimensionStyle(a), Rhino.DimensionStyle(a, "None"), Rhino.CurrentDimStyle("Shop"), Rhino.CurrentDimStyle())
+P "rename", Array(Rhino.RenameDimStyle("Shop", "Works"), Rhino.DimensionStyle(a), Rhino.CurrentDimStyle(), Rhino.DeleteDimStyle("Works"), Rhino.IsDimStyle("Shop"))
+s = "Works"
+P "numbers", Array(Rhino.DimStyleTextHeight(s), Rhino.DimStyleTextHeight(s, 5), Rhino.DimStyleTextHeight(s), Rhino.DimStyleArrowSize(s, 4), Rhino.DimStyleArrowSize(s), Rhino.DimStyleLeaderArrowSize(s, 6), Rhino.DimStyleLeaderArrowSize(s), Rhino.DimStyleExtension(s, 1.5), Rhino.DimStyleExtension(s), Rhino.DimStyleOffset(s, 2), Rhino.DimStyleOffset(s), Rhino.DimStyleTextGap(s, 0.75), Rhino.DimStyleTextGap(s), Rhino.DimStyleScale(s, 2), Rhino.DimStyleScale(s, 1), Rhino.DimStyleScale(s))
+P "words", Array(Rhino.DimStylePrefix(s), Rhino.DimStylePrefix(s, "L "), Rhino.DimStyleSuffix(s, " mm"), Rhino.DimensionText(a), Rhino.DimStyleLinearPrecision(s), Rhino.DimStyleLinearPrecision(s, 0), Rhino.DimensionText(a), Rhino.DimStyleLengthFactor(s, 0.1), Rhino.DimensionText(a), Rhino.DimStyleLinearPrecision(s, 3), Rhino.DimensionText(a))
+P "format", Array(Rhino.DimStylePrefix(s, ""), Rhino.DimStyleSuffix(s, ""), Rhino.DimStyleLengthFactor(s, 0.125), Rhino.DimStyleNumberFormat(s, 1), Rhino.DimensionText(a), Rhino.DimStyleNumberFormat(s, 2), Rhino.DimensionText(a), Rhino.DimStyleNumberFormat(s, 0), Rhino.DimStyleNumberFormat(s), Rhino.DimStyleLengthFactor(s, 1))
+P "looks", Array(Rhino.DimStyleFont(s), Rhino.DimStyleFont(s, "Serif"), Rhino.DimStyleFont(s), Rhino.DimStyleFont(s, "Courier New"), Rhino.DimStyleFont(s), Rhino.DimStyleTextAlignment(s), Rhino.DimStyleTextAlignment(s, 2), Rhino.DimStyleTextAlignment(s), Rhino.DimStyleAnglePrecision(s), Rhino.DimStyleAnglePrecision(s, 1), Rhino.DimStyleAnglePrecision(s))
+P "delete", Array(Rhino.DimensionStyle(a, Rhino.DimStyleNames()(0)), Rhino.CurrentDimStyle(Rhino.DimStyleNames()(0)), Rhino.DeleteDimStyle("Works"), Rhino.DimStyleNames(), Rhino.DimStyleTextHeight("Works"))
+
+' ---- text
+t = Rhino.AddText("HI", Rhino.WorldXYPlane(), 10)
+P "font", Array(Rhino.TextObjectFont(t), Rhino.TextObjectFont(t, "Times New Roman"), Rhino.TextObjectFont(t), Rhino.TextObjectStyle(t), Rhino.TextObjectStyle(t, 3), Rhino.TextObjectStyle(t))
+P "plane", Array(Rhino.TextObjectPlane(t), Rhino.TextObjectPlane(t, Rhino.MovePlane(Rhino.WorldYZPlane(), Array(1,2,3))), Rhino.TextObjectPlane(t))
+dt = Rhino.AddTextDot("7", Array(0,0,9))
+P "dot", Array(Rhino.TextDotHeight(dt), Rhino.TextDotHeight(dt, 20), Rhino.TextDotHeight(dt), Rhino.TextDotFont(dt, "Courier New"), Rhino.TextDotFont(dt))
+x = Rhino.ExplodeText(t)
+P "outlines", Array(UBound(x) + 1, Rhino.IsCurveClosed(x(0)), Rhino.IsObject(t), Round(Rhino.BoundingBox(x)(6)(2) - 3, 1))
+x = Rhino.ExplodeText(t, True)
+P "gone", Array(UBound(x) + 1, Rhino.IsObject(t))

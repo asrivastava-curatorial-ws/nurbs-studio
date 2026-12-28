@@ -1,0 +1,40 @@
+plain 5 True
+prompt line
+status line
+status True
+two
+lines
+Only said
+said 1
+yesno 7
+okcancel [1 6]
+point [1 2 3]
+pointdist [6 8 0]
+nopoint Null
+points [[0 0 0] [1 0 0] [1 1 0]]
+maxpoints [[5 5 5] [6 6 6]]
+polyline [[0 0 0] [2 0 0] [2 2 0]]
+real [2.5 5]
+integer 7
+string [Asha two words]
+boolean [False True]
+angle 90
+angle3 180
+distance 5
+distance1 9
+line [[0 0 0] [5 0 0]]
+rectangle [[0 0 0] [4 0 0] [4 3 0] [0 3 0]]
+box [[0 0 0] [2 0 0] [2 3 0] [0 3 0] [0 0 4] [2 0 4] [2 3 4] [0 3 4]]
+colour 33023
+layer Curves
+linetype Dashed
+oncurve [4 0 0]
+onsurface [3 4 0]
+onmesh [1 1 0]
+list [green blue two]
+check [False True]
+checkpairs [[a True] [b False]]
+multi [x z]
+property [15 20]
+edit [final thing Asha]
+numbers [3.25 6]

@@ -1,0 +1,59 @@
+' Changing curves: reversing, closing, joining, parting, offsetting, trimming, extending, rebuilding.
+Dim ln, open3, circ, a, b, made, sq, t, wavy, n
+ln = Rhino.AddLine(Array(0,0,0), Array(10,0,0))
+P "reverse", Array(Rhino.ReverseCurve(ln), Rhino.CurveStartPoint(ln), Rhino.ReverseCurve(ln), Rhino.CurveStartPoint(ln), Rhino.ReverseCurve(Rhino.AddPoint(Array(0,0,0))))
+
+open3 = Rhino.AddPolyline(Array(Array(0,0,0), Array(10,0,0), Array(10,10,0)))
+P "closable", Array(Rhino.IsCurveClosable(open3), Rhino.IsCurveClosable(open3, 1), Rhino.IsCurveClosable(ln), Rhino.IsCurveClosed(open3))
+P "close", Array(Rhino.CloseCurve(open3) = open3, Rhino.IsCurveClosed(open3), Rhino.CurveLength(open3), Rhino.CurveArea(open3)(0), Rhino.CloseCurve(open3))
+
+circ = Rhino.AddCircle(Array(0,0,0), 5)
+t = Rhino.CurveClosestPoint(circ, Array(0,9,0))
+P "seam", Array(Rhino.CurveStartPoint(circ), Rhino.CurveSeam(circ, t), Rhino.CurveStartPoint(circ), Rhino.CurveLength(circ), Rhino.CurveSeam(ln, Rhino.CurveParameter(ln, 0.5)))
+
+a = Rhino.AddLine(Array(0,0,0), Array(10,0,0)) : b = Rhino.AddLine(Array(10,0,0), Array(10,10,0))
+made = Rhino.JoinCurves(Array(a, b))
+P "join", Array(UBound(made) + 1, Rhino.CurveLength(made(0)), Rhino.IsPolyline(made(0)), Rhino.IsObject(a), UBound(Rhino.JoinCurves(Array(a, b), True)) + 1, Rhino.IsObject(a), Rhino.JoinCurves(Array(ln)))
+made = Rhino.JoinCurves(Array(Rhino.AddLine(Array(0,0,9), Array(1,0,9)), Rhino.AddLine(Array(5,0,9), Array(6,0,9))))
+P "joinapart", UBound(made) + 1
+
+sq = Rhino.AddPolyline(Array(Array(0,0,0), Array(4,0,0), Array(4,4,0), Array(0,4,0), Array(0,0,0)))
+made = Rhino.ExplodeCurves(sq)
+P "explode", Array(UBound(made) + 1, Rhino.CurveLength(made(0)), Rhino.CurveStartPoint(made(3)), Rhino.IsObject(sq), UBound(Rhino.ExplodeCurves(Array(sq), True)) + 1, Rhino.IsObject(sq), Rhino.ExplodeCurves(ln))
+
+made = Rhino.OffsetCurve(circ, Array(10,0,0), 1)
+P "offset", Array(UBound(made) + 1, Rhino.CircleRadius(made(0)), Rhino.CircleRadius(Rhino.OffsetCurve(circ, Array(0,0,0), 1)(0)), Rhino.CurveStartPoint(Rhino.OffsetCurve(ln, Array(5,3,0), 2)(0)), Rhino.CurveStartPoint(Rhino.OffsetCurve(ln, Array(5,-3,0), 2)(0)), Rhino.OffsetCurve(ln, Array(5,3,0), 0))
+
+a = Rhino.AddLine(Array(0,0,0), Array(10,0,0))
+made = Rhino.SplitCurve(a, Rhino.CurveParameter(a, 0.3))
+P "split", Array(UBound(made) + 1, Rhino.CurveLength(made(0)), Rhino.CurveLength(made(1)), Rhino.IsObject(a))
+a = Rhino.AddLine(Array(0,0,0), Array(10,0,0))
+made = Rhino.SplitCurve(a, Array(Rhino.CurveParameter(a, 0.2), Rhino.CurveParameter(a, 0.7)), False)
+P "splitmany", Array(UBound(made) + 1, Rhino.CurveLength(made(1)), Rhino.IsObject(a), Rhino.SplitCurve(a, Rhino.CurveDomain(a)(0)))
+
+P "trim", Array(Rhino.TrimCurve(a, Array(Rhino.CurveParameter(a, 0.2), Rhino.CurveParameter(a, 0.5))) = a, Rhino.CurveLength(a), Rhino.CurveStartPoint(a))
+b = Rhino.TrimCurve(a, Array(Rhino.CurveParameter(a, 0), Rhino.CurveParameter(a, 0.5)), False)
+P "trimcopy", Array(b <> a, Rhino.CurveLength(b), Rhino.CurveLength(a))
+
+a = Rhino.AddLine(Array(0,0,0), Array(10,0,0))
+P "extend", Array(Rhino.ExtendCurveLength(a, 0, 1, 5) = a, Rhino.CurveEndPoint(a), Rhino.ExtendCurveLength(a, 0, 0, 2) = a, Rhino.CurveStartPoint(a), Rhino.ExtendCurveLength(a, 0, 2, 1) = a, Rhino.CurveLength(a), Rhino.ExtendCurveLength(a, 9, 1, 1), Rhino.ExtendCurveLength(a, 0, 1, -1))
+a = Rhino.AddLine(Array(0,0,0), Array(10,0,0))
+P "extendpoint", Array(Rhino.ExtendCurvePoint(a, 1, Array(10,5,0)) = a, Rhino.CurveLength(a), Rhino.CurveEndPoint(a), Rhino.ExtendCurvePoint(a, 0, Array(-5,0,0)) = a, Rhino.CurveStartPoint(a), Rhino.CurveLength(a))
+
+wavy = Rhino.AddInterpCurve(Array(Array(0,0,0), Array(2,1,0), Array(4,-1,0), Array(6,1,0), Array(8,-1,0), Array(10,0,0)))
+n = Rhino.CurvePointCount(wavy)
+P "rebuild", Array(Rhino.RebuildCurve(wavy, 3, 20), Rhino.CurvePointCount(wavy), Rhino.CurveDegree(wavy), Rhino.CurveStartPoint(wavy), Rhino.CurveEndPoint(wavy), Rhino.RebuildCurve(wavy, 3, 2))
+made = Rhino.FitCurve(wavy, 3, 0.01)
+P "fit", Array(made <> wavy, Rhino.CurveDeviation(wavy, made)(2) < 0.02, Rhino.CurveStartPoint(made))
+P "fair", Array(Rhino.FairCurve(wavy, 0.5), Rhino.CurveStartPoint(wavy), Rhino.CurveEndPoint(wavy))
+
+a = Rhino.AddPolyline(Array(Array(0,0,0), Array(5,0,0), Array(10,0,0), Array(10,5,0)))
+P "simplify", Array(Rhino.SimplifyCurve(a), Rhino.CurvePointCount(a), Rhino.SimplifyCurve(a), Rhino.SimplifyCurve(circ), Rhino.CurveLength(a))
+a = Rhino.AddLine(Array(0,0,0), Array(10,0,0))
+P "degree", Array(Rhino.ChangeCurveDegree(a, 3), Rhino.CurveDegree(a), Rhino.CurvePointCount(a), Rhino.CurveLength(a), Rhino.ChangeCurveDegree(a, 2), Rhino.IsCurveLinear(a), Rhino.IsLine(a))
+a = Rhino.AddCurve(Array(Array(0,0,0), Array(3,5,0), Array(6,-5,0), Array(10,0,0)))
+n = Rhino.CurveKnotCount(a)
+P "knots", Array(n, Rhino.InsertCurveKnot(a, Rhino.CurveParameter(a, 0.5)), Rhino.CurveKnotCount(a), Rhino.CurvePointCount(a), Rhino.InsertCurveKnot(a, Rhino.CurveDomain(a)(0)), Rhino.RemoveCurveKnot(a, Rhino.CurveParameter(a, 0.5)), Rhino.CurveKnotCount(a), Rhino.RemoveCurveKnot(a, 0.5))
+made = Rhino.ConvertCurveToPolyline(circ, 5, 0.01)
+P "topolyline", Array(Rhino.IsPolyline(made), Abs(Rhino.CurveLength(made) - Rhino.CurveLength(circ)) < 0.1, Rhino.IsObject(circ), Rhino.IsPolyline(Rhino.ConvertCurveToPolyline(circ, 5, 0.01, True)), Rhino.IsObject(circ))
+P "nonperiodic", Rhino.MakeCurveNonPeriodic(ln)

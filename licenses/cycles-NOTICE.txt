@@ -1,0 +1,10 @@
+Packed into the installers as a separate program (the folder "cycles" beside the app), which
+NURBS Studio starts to ray-trace a picture. It is unchanged, and its own notice and the text of
+its licence are in that folder.
+
+Blender 5.2.6 as a Python module (bpy), with Cycles: GNU General Public License, version 3.
+Source code: https://download.blender.org/source/ (blender-5.2.6.tar.xz) and
+https://projects.blender.org/blender/blender (tag v5.2.6).
+
+With it: CPython 3.13 as built by python-build-standalone (PSF License), numpy (BSD 3-Clause),
+attrs and cattrs (MIT), typing_extensions (PSF License).

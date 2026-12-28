@@ -1,0 +1,87 @@
+' The last parameters of methods for finding objects, units, views, meshes and asking.
+Dim a, b, g, l, x, n, v, m, i, old, r
+
+' ---- lists of objects, with and without lights and control points
+a = Rhino.AddLine(Array(0,0,0), Array(10,0,0))
+b = Rhino.AddPoint(3, 4, 5)
+l = Rhino.AddPointLight(Array(0,0,9))
+P "all", Array(UBound(Rhino.AllObjects()) + 1, UBound(Rhino.AllObjects(False, True)) + 1, Rhino.FirstObject() = b, Rhino.FirstObject(False, True) = l, Rhino.LastObject() = a, Rhino.NextObject(l) = b, Rhino.NextObject(b) = a, Rhino.NextObject(a))
+Rhino.EnableObjectGrips a
+g = Rhino.AllObjects(False, False, True)
+P "grips", Array(UBound(g) + 1, Rhino.PointCoordinates(g(0)), Rhino.PointCoordinates(g(1)), UBound(Rhino.NormalObjects(False, True)) + 1)
+Rhino.MoveObject g(0), Array(0,5,0)
+P "moved", Rhino.CurveEndPoint(a)
+Rhino.SelectObject g(1)
+P "picked", Array(Rhino.SelectedObjects(), UBound(Rhino.SelectedObjects(False, True)) + 1, UBound(Rhino.UnselectedObjects(True, True)) + 1)
+Rhino.EnableObjectGrips a, False
+Rhino.UnselectAllObjects
+Rhino.SelectObject b
+P "other", Array(UBound(Rhino.InvertSelectedObjects()) + 1, UBound(Rhino.InvertSelectedObjects(True)) + 1, Rhino.IsObjectSelected(b), Rhino.IsObjectSelected(l))
+Rhino.ObjectName l, "lamp"
+P "named", Array(Rhino.ObjectsByName("lamp"), Rhino.ObjectsByName("lamp", False, True)(0) = l)
+P "seen", Array(UBound(Rhino.VisibleObjects()) + 1, UBound(Rhino.VisibleObjects(, False, True)) + 1)
+
+' ---- layers inside layers
+Rhino.AddLayer "Walls" : Rhino.AddLayer "Outer", , , , "Walls"
+Rhino.LayerVisible "Walls", False : Rhino.LayerVisible "Walls::Outer", False
+Rhino.LayerVisible "Walls::Outer", True
+x = Rhino.LayerVisible("Walls")
+Rhino.LayerVisible "Walls::Outer", True, True
+P "layers", Array(x, Rhino.LayerVisible("Walls"))
+
+' ---- units, tolerances and decimals
+P "angle", Array(Rhino.UnitAngleTolerance(2.5), Rhino.UnitAngleTolerance(), Rhino.UnitAngleTolerance(400))
+P "relative", Array(Rhino.UnitRelativeTolerance(0.02), Rhino.UnitRelativeTolerance())
+P "decimals", Array(Rhino.UnitDistanceDisplayPrecision(2), Rhino.UnitDistanceDisplayPrecision(), Rhino.UnitDistanceDisplayPrecision(12))
+P "pages", Array(Rhino.UnitSystem(, , False), Rhino.UnitSystemName(False, False, False, False), Rhino.UnitAbsoluteTolerance(5, False) = Rhino.UnitAbsoluteTolerance())
+x = Rhino.AddLine(Array(0,0,0), Array(25.4,0,0))
+Rhino.UnitSystem 8, True
+P "inches", Array(Rhino.UnitSystemName(True), Rhino.CurveLength(x))
+Rhino.UnitSystem 2
+P "relabelled", Rhino.CurveLength(x)
+
+' ---- views by their identifiers
+v = Rhino.CurrentView(, False)
+P "ids", Array(Len(v), Rhino.CurrentView("Top"), Rhino.CurrentView(), Rhino.CurrentView(v), Rhino.CurrentView(), UBound(Rhino.ViewNames(False)) = UBound(Rhino.ViewNames()), Rhino.ViewNames(True, 1))
+P "mode", Array(Rhino.ViewDisplayMode(, "Wireframe") <> "", Rhino.ViewDisplayModeName(Rhino.ViewDisplayMode(, , False)))
+Rhino.ViewProjection "Perspective", 2
+old = Rhino.ViewCameraTarget("Perspective") : r = Rhino.ViewRadius("Perspective", 10)
+x = Rhino.ViewCameraTarget("Perspective")
+P "zoomed", Array(Round(Rhino.Distance(x(0), x(1)) / Rhino.Distance(old(0), old(1)), 4) = Round(10 / r, 4), Round(Rhino.ViewRadius("Perspective"), 6))
+n = Rhino.ViewCameraLens("Perspective") : Rhino.ViewRadius "Perspective", 5, True
+P "lens", Array(Round(Rhino.ViewCameraLens("Perspective") / n, 4), Round(Rhino.ViewRadius("Perspective"), 6))
+
+' ---- meshes with everything told, and patterns of points that close
+m = Rhino.AddMesh(Array(Array(0,0,0), Array(4,0,0), Array(4,4,0), Array(0,4,0)), Array(Array(0,1,2,3)), Array(Array(0,0,1), Array(0,0,1), Array(0,0,1), Array(0,0,1)), Array(Array(0,0), Array(1,0), Array(1,1), Array(0,1)), Array(vbRed, vbGreen, vbBlue, vbWhite))
+P "mesh", Array(Rhino.MeshHasTextureCoordinates(m), Rhino.MeshHasVertexColors(m), Rhino.MeshVertexColors(m)(2), Rhino.MeshQuadCount(m))
+ReDim g(23)
+For i = 0 To 5
+  For n = 0 To 3
+    g(i * 4 + n) = Array(5 * Cos(i * Rhino.Pi() / 3), 5 * Sin(i * Rhino.Pi() / 3), n * 2)
+  Next
+Next
+x = Rhino.AddSrfPtGrid(Array(6, 4), g, Array(3, 3), Array(True, False))
+P "ring", Array(Rhino.IsSurfaceClosed(x, 0), Rhino.IsSurfacePeriodic(x, 0), Rhino.IsSurfaceClosed(x, 1), UBound(Rhino.SurfacePoints(x)) + 1, UBound(Rhino.SurfacePoints(x, False)) + 1)
+a = Rhino.AddPlaneSurface(Rhino.WorldXYPlane(), 4, 4)
+b = Rhino.AddPlaneSurface(Rhino.PlaneFromFrame(Array(4,0,0), Array(1,0,0), Array(0,1,0)), 4, 4)
+x = Rhino.AddPlaneSurface(Rhino.PlaneFromFrame(Array(40,0,0), Array(1,0,0), Array(0,1,0)), 4, 4)
+P "join", Array(Rhino.JoinSurfaces(Array(a, b, x)), UBound(Rhino.JoinSurfaces(Array(a, b, x), False, True)) + 1)
+
+' ---- unrolled with what lies on it, and patches
+a = Rhino.AddBox(Array(Array(0,0,0), Array(4,0,0), Array(4,3,0), Array(0,3,0), Array(0,0,2), Array(4,0,2), Array(4,3,2), Array(0,3,2)))
+b = Rhino.AddLine(Array(1,1,2), Array(3,1,2))
+x = Rhino.UnrollSurface(a, False, Array(b))
+P "net", Array(UBound(x(0)) + 1, Round(Rhino.SurfaceArea(x(0)(0))(0), 6), Round(Rhino.CurveLength(x(1)(0)), 6), UBound(Rhino.UnrollSurface(a, True)) + 1)
+x = Rhino.AddCircle(Rhino.WorldXYPlane(), 5)
+P "patch", Array(Rhino.IsSurfaceTrimmed(Rhino.AddPatch(Array(x), 8)), Rhino.IsSurfaceTrimmed(Rhino.AddPatch(Array(x), Array(6, 6), , False)))
+
+' ---- curves told more
+a = Rhino.AddLine(Array(0,0,0), Array(10,0,0)) : b = Rhino.AddLine(Array(0,4,0), Array(10,4,0))
+x = Rhino.AddTweenCurves(a, b, 3, 2, 6)
+P "tween", Array(UBound(x) + 1, Rhino.CurveStartPoint(x(1)), UBound(Rhino.AddTweenCurves(a, b, 2, 1)) + 1)
+x = Rhino.AddPolyline(Array(Array(0,0,0), Array(5,0,0), Array(10,0.05,0), Array(10,9,0)))
+P "fit", Array(Rhino.PolyCurveCount(Rhino.FitCurve(x, 3, 0.001, 10)), Rhino.PolyCurveCount(Rhino.FitCurve(x, 3, 0.001, 0)))
+x = Rhino.JoinCurves(Array(Rhino.AddLine(Array(0,0,0), Array(4,0,0)), Rhino.AddLine(Array(4,0,0), Array(9,0,0)), Rhino.AddArc3Pt(Array(9,0,0), Array(9,6,0), Array(12,3,0))), True)(0)
+P "simple", Array(Rhino.PolyCurveCount(x), Rhino.SimplifyCurve(x, 32), Rhino.SimplifyCurve(x), Rhino.CurvePointCount(x), Rhino.SimplifyCurve(x))
+a = Rhino.AddCircle(Rhino.WorldXYPlane(), 5) : b = Rhino.AddCircle(Rhino.MovePlane(Rhino.WorldXYPlane(), Array(0,0,7)), 2)
+P "inside", Array(Rhino.PlanarClosedCurveContainment(a, b, Rhino.WorldXYPlane()), Rhino.PointInPlanarClosedCurve(Array(1,1,9), a, Rhino.WorldXYPlane()), Rhino.PointInPlanarClosedCurve(Array(5.4,0,0), a), Rhino.PointInPlanarClosedCurve(Array(5.4,0,0), a, Rhino.WorldXYPlane(), 0.5))

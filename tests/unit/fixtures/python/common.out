@@ -1,0 +1,13 @@
+0.001 mm 1.0 True
+True 31.415927 True
+ArcCurve True 31.415927 31.415927
+785.398 True
+Axis Axes Color [A=255, R=10, G=20, B=30] guide 20.0
+Spindle 3 3
+True 40.0 Spindle
+True True
+1 16.0 True None
+1,2,3 0,0,1 True Color [A=255, R=1, G=2, B=3] 0,0,1
+ValueError: unable to convert nothing here into Curve geometry
+True False True 4
+The script ran: 4 objects made.

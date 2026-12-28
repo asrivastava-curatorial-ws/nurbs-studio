@@ -1,0 +1,56 @@
+' The program: aliases, colours, autosave, folders, snaps, plugins, versions; toolbars; and what the model renders and prints with.
+Dim a, b, c, n, x, m, s
+
+' ---- aliases, colours, autosave
+P "aliases", Array(Rhino.AliasCount() > 10, Rhino.IsAlias("ZE"), Rhino.AliasMacro("ze"), Rhino.AddAlias("bx", "Box"), Rhino.AddAlias("bx", "Sphere"), Rhino.AliasMacro("bx", "Box 0,0,0 1,1,0 1"), Rhino.AliasMacro("bx"), Rhino.DeleteAlias("bx"), Rhino.DeleteAlias("bx"), Rhino.IsAlias("bx"), Rhino.AliasMacro("bx"), Rhino.AliasNames()(0))
+P "colours", Array(Rhino.AppearanceColor(5), Rhino.AppearanceColor(5, RGB(1,2,3)), Rhino.AppearanceColor(5), Rhino.AppearanceColor(9), Rhino.EdgeAnalysisColor(vbRed), Rhino.EdgeAnalysisColor(), Rhino.EdgeAnalysisMode(), Rhino.EdgeAnalysisMode(0), Rhino.EdgeAnalysisMode())
+P "autosave", Array(Rhino.EnableAutosave(False), Rhino.EnableAutosave(), Rhino.AutosaveInterval(5), Rhino.AutosaveInterval(), Rhino.AutosaveFile(), Rhino.AutosaveFile("gears"), Rhino.AutosaveFile())
+
+' ---- folders and files
+P "search", Array(Rhino.SearchPathCount(), Rhino.AddSearchPath("/parts"), Rhino.AddSearchPath("/first", 0), Rhino.AddSearchPath("/parts"), Rhino.SearchPathList(), Rhino.DeleteSearchPath("/first"), Rhino.DeleteSearchPath("/first"), Rhino.SearchPathCount())
+P "find", Array(Rhino.FindFile("nothing.txt"), Rhino.FindFile("SIZES.ini"), Rhino.ReadTextFile(Rhino.FindFile("sizes.ini"))(0), Rhino.ReadTextFile("/other/file.txt"))
+P "settings", Array(Rhino.GetSettings("/parts/sizes.ini"), Rhino.GetSettings("/parts/sizes.ini", "bolts"), Rhino.GetSettings("/parts/sizes.ini", "Bolts", "m6"), Rhino.GetSettings("/parts/sizes.ini", "Bolts", "m7"))
+P "folders", Array(Rhino.WorkingFolder("/work"), Rhino.WorkingFolder(), Rhino.BrowseForFolder(), Rhino.TemplateFolder(), Rhino.TemplateFolder("/parts"), Rhino.TemplateFolder(), Rhino.TemplateFile(), Rhino.TemplateFile("none"), Rhino.ExeFolder(), Rhino.InstallFolder())
+P "names", Array(Rhino.OpenFileNames("Files", "Text (*.txt)|*.txt||"), Rhino.ReadTextFile("b.txt"))
+P "clipboard", Array(Rhino.ClipboardText("one two"), Rhino.ClipboardText())
+
+' ---- snaps, plugins, versions
+P "snaps", Array(Rhino.OsnapMode(), Rhino.OsnapMode(2 + 8192 + 524288), Rhino.OsnapMode(), Rhino.ProjectOsnaps(True), Rhino.ProjectOsnaps(False), Rhino.OsnapDialog(False), Rhino.OsnapDialog(True))
+P "plugins", Array(Rhino.PlugIns(), Rhino.PlugIns(1), Rhino.PlugIns(16, 2), Rhino.IsPlugIn("gears"), Rhino.IsPlugIn("Kites"), Rhino.PlugInId("Gears"), Rhino.EnablePlugIn("Gears", False), Rhino.EnablePlugIn("Gears"), Rhino.PlugInId("Kites"))
+P "versions", Array(Rhino.ExeVersion(), Rhino.ExeServiceRelease(), Rhino.SdkVersion(), Rhino.ExePlatform(), Rhino.IsRunningOnWindows(), Rhino.LocaleID(), Rhino.ScreenSize(), Rhino.InCommand(), Rhino.InCommand(False), IsNull(Rhino.BuildDate()) Or Len(Rhino.BuildDate()) = 10)
+P "renderer", Array(Rhino.DefaultRenderer(), Rhino.DefaultRenderer("blender"), Rhino.DefaultRenderer(), Rhino.DefaultRenderer("vray"))
+Rhino.StatusBarPoint Array(1,2,3)
+Rhino.StatusBarDistance 7.5
+Rhino.SendKeystrokes "3,4,5"
+P "typed", Rhino.GetPoint("Where")
+Rhino.SendKeystrokes "Circle", False
+
+' ---- toolbars
+P "bars", Array(Rhino.ToolbarCollectionCount(), Rhino.ToolbarCollectionNames(), Rhino.ToolbarCollectionPath("NURBS Studio"), Rhino.ToolbarCount("NURBS Studio"), Rhino.ToolbarNames("NURBS Studio"), Rhino.IsToolbarCollection("Nothing.rui"))
+P "saveas", Array(Rhino.SaveToolbarCollectionAs("NURBS Studio", "mine.rui"), Rhino.SaveToolbarCollection("NURBS Studio"))
+P "open", Array(Rhino.OpenToolbarCollection("Works.rui"), Rhino.ToolbarCollectionNames(), Rhino.ToolbarCollectionPath("Works"), Rhino.IsToolbarCollection("C:\bars\works.rui"), Rhino.ToolbarNames("Works"), Rhino.IsToolbar("Works", "gears"), Rhino.IsToolbar("NURBS Studio", "Gears"))
+P "show", Array(Rhino.HideToolbar("Works", "Gears"), Rhino.IsToolbarVisible("Works", "Gears"), Rhino.ShowToolbar("Works", "Gears"), Rhino.IsToolbarVisible("Works", "Gears"), Rhino.IsToolbarDocked("Works", "Gears"), Rhino.IsToolbarVisible("Works", "Kites"))
+P "close", Array(Rhino.CloseToolbarCollection("Works"), Rhino.CloseToolbarCollection("NURBS Studio"), Rhino.ToolbarCollectionCount())
+
+' ---- rendering, and the triangles shapes are drawn with
+P "render", Array(Rhino.RenderAntialias(), Rhino.RenderAntialias(2), Rhino.RenderAntialias(), Rhino.RenderResolution(Array(800, 600)), Rhino.RenderResolution(), Rhino.RenderSettings(), Rhino.RenderSettings(4 + 8), Rhino.RenderSettings())
+P "sky", Array(Rhino.RenderColor(1, vbRed), Rhino.RenderColor(1), Rhino.RenderColor(0), Rhino.RenderColor(0, vbBlue), Rhino.RenderColor(0), Rhino.RenderColor(2))
+P "mesh", Array(Rhino.RenderMeshQuality(), Rhino.RenderMeshQuality(1), Rhino.RenderMeshQuality(), Rhino.RenderMeshDensity(), Rhino.RenderMeshDensity(0.6), Rhino.RenderMeshQuality(), Rhino.RenderMeshDensity(), Rhino.RenderMeshDensity(3))
+P "meshnumbers", Array(Rhino.RenderMeshMaxAngle(15), Rhino.RenderMeshMaxAngle(), Rhino.RenderMeshMaxAspectRatio(4), Rhino.RenderMeshMaxAspectRatio(), Rhino.RenderMeshMaxDistEdgeToSrf(0.01), Rhino.RenderMeshMaxDistEdgeToSrf(), Rhino.RenderMeshMaxEdgeLength(2), Rhino.RenderMeshMaxEdgeLength(), Rhino.RenderMeshMinEdgeLength(0.1), Rhino.RenderMeshMinEdgeLength(), Rhino.RenderMeshMinInitialGridQuads(9), Rhino.RenderMeshMinInitialGridQuads(), Rhino.RenderMeshSettings(6), Rhino.RenderMeshSettings(), Rhino.RenderMeshQuality(0), Rhino.RenderMeshQuality())
+P "version", Array(Rhino.ReadFileVersion(), Rhino.CreatePreviewImage("view.png"), Rhino.ExtractPreviewImage("small.png"))
+
+' ---- layers in layers, and what things print and render with
+P "nest", Array(Rhino.AddLayer("Outer", RGB(255,0,0), True, False, Rhino.AddLayer("Walls")), Rhino.ParentLayer("Walls::Outer"), Rhino.ParentLayer("Walls"), Rhino.LayerChildCount("Walls"), Rhino.LayerChildren("walls"), Rhino.IsLayerChildOf("Walls", "Walls::Outer"), Rhino.IsLayerParentOf("Walls", "Walls::Outer"), Rhino.IsLayerParentOf("Walls::Outer", "Walls"), Rhino.LayerName("Walls::Outer", False))
+P "fold", Array(Rhino.IsLayerExpanded("Walls"), Rhino.ExpandLayer("Walls", False), Rhino.IsLayerExpanded("Walls"), Rhino.ExpandLayer("Walls", False), Rhino.ExpandLayer("Walls::Outer", True))
+P "off", Array(Rhino.LayerVisible("Walls", False), Rhino.IsLayerVisible("Walls::Outer"), Rhino.IsLayerOn("Walls::Outer"), Rhino.LayerVisible("Walls", True), Rhino.LayerLocked("Walls", True), Rhino.IsLayerLocked("Walls::Outer"), Rhino.LayerLocked("Walls", False))
+P "move", Array(Rhino.ParentLayer("Walls::Outer", "Default"), Rhino.LayerChildren("Default"), Rhino.ParentLayer("Default::Outer", ""), Rhino.IsLayer("Outer"), Rhino.DeleteLayer("Walls"))
+P "layerpen", Array(Rhino.LayerPrintColor("Outer", vbBlue), Rhino.LayerPrintColor("Outer"), Rhino.LayerPrintWidth("Outer", 0.5), Rhino.LayerPrintWidth("Outer"))
+a = Rhino.AddLine(Array(0,0,0), Array(9,0,0)) : b = Rhino.AddSphere(Array(0,0,0), 3)
+Rhino.ObjectLayer a, "Outer"
+P "ink", Array(Rhino.ObjectPrintColor(a), Rhino.ObjectPrintColorSource(a), Rhino.ObjectPrintColor(a, vbRed), Rhino.ObjectPrintColorSource(a), Rhino.ObjectPrintColor(a), Rhino.ObjectPrintColorSource(a, 0), Rhino.ObjectPrintColor(a), Rhino.ObjectPrintColor(Array(a, b), vbGreen))
+P "width", Array(Rhino.ObjectPrintWidth(a), Rhino.ObjectPrintWidthSource(a), Rhino.ObjectPrintWidth(a, 0.25), Rhino.ObjectPrintWidth(a), Rhino.ObjectPrintWidthSource(a, 0), Rhino.ObjectPrintWidth(a), Rhino.ObjectPrintWidthSource(Array(a, b), 1))
+n = Rhino.AddMaterialToLayer("Outer")
+Rhino.MaterialColor n, vbRed
+P "material", Array(Rhino.LayerMaterialIndex("Outer") = n, Rhino.LayerMaterialIndex("Default"), Rhino.LayerMaterialIndex("Default", n), Rhino.LayerMaterialIndex("Default") = n, Rhino.LayerMaterialIndex("Default", -1) = n, Rhino.LayerMaterialIndex("Default"))
+P "omaterial", Array(Rhino.ObjectMaterialSource(b), Rhino.ObjectMaterialIndex(b), Rhino.ObjectMaterialIndex(b, n), Rhino.ObjectMaterialIndex(b) = n, Rhino.ObjectMaterialSource(b), Rhino.ObjectMaterialSource(b, 0), Rhino.ObjectMaterialIndex(b), Rhino.ObjectMaterialSource(Array(a, b), 1))
+P "history", Array(InStr(Rhino.CommandHistory(), "omaterial") > 0)

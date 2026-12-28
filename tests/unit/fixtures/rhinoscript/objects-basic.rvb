@@ -1,0 +1,36 @@
+' Points, text, dots and clouds; what objects are called; the boxes that hold them.
+Dim p1, p2, pts, cloud, txt, dot
+p1 = Rhino.AddPoint(Array(1,2,3))
+p2 = Rhino.AddPoint(4, 5, 6)
+pts = Rhino.AddPoints(Array(Array(0,0,0), Array(10,0,0), Array(10,10,0)))
+cloud = Rhino.AddPointCloud(Array(Array(0,0,0), Array(1,1,1), Array(2,2,2)))
+txt = Rhino.AddText("Hello", Array(0,0,0), 2.5)
+dot = Rhino.AddTextDot("A", Array(5,5,5))
+P "count", UBound(Rhino.AllObjects()) + 1
+P "coords", Array(Rhino.PointCoordinates(p1), Rhino.PointCoordinates(p2))
+Rhino.PointCoordinates p1, Array(9,9,9)
+P "moved", Rhino.PointCoordinates(p1)
+P "kinds", Array(Rhino.IsPoint(p1), Rhino.IsPoint(cloud), Rhino.IsPointCloud(cloud), Rhino.IsText(txt), Rhino.IsTextDot(dot), Rhino.IsTextDot(txt), Rhino.IsClippingPlane(p1))
+P "types", Array(Rhino.ObjectType(p1), Rhino.ObjectType(cloud), Rhino.ObjectType(txt), Rhino.ObjectType(dot))
+P "desc", Array(Rhino.ObjectDescription(p1), Rhino.ObjectDescription(cloud), Rhino.ObjectDescription(dot))
+P "cloud", Array(Rhino.PointCloudCount(cloud), Rhino.PointCloudPoints(cloud))
+P "dot", Array(Rhino.TextDotPoint(dot), Rhino.TextDotText(dot))
+Rhino.TextDotPoint dot, Array(1,1,1) : Rhino.TextDotText dot, "B"
+P "dot2", Array(Rhino.TextDotPoint(dot), Rhino.TextDotText(dot))
+P "text", Array(Rhino.TextObjectText(txt), Rhino.TextObjectPoint(txt), Rhino.TextObjectHeight(txt))
+Rhino.TextObjectText txt, "Bye" : Rhino.TextObjectPoint txt, Array(2,0,0) : Rhino.TextObjectHeight txt, 5
+P "text2", Array(Rhino.TextObjectText(txt), Rhino.TextObjectPoint(txt), Rhino.TextObjectHeight(txt))
+P "box", Rhino.BoundingBox(pts)
+P "boxone", Rhino.BoundingBox(p2)
+P "boxplane", Rhino.BoundingBox(pts, Rhino.WorldYZPlane(), False)
+P "isobject", Array(Rhino.IsObject(p1), Rhino.IsObject("nothing"), Rhino.IsObjectValid(p1), Rhino.IsObjectReference(p1), Rhino.IsLayoutObject(p1))
+P "null", Array(Rhino.PointCoordinates("nothing"), Rhino.PointCoordinates(txt), Rhino.TextDotText(p1), Rhino.BoundingBox("nothing"))
+P "name", Array(Rhino.ObjectName(p1), Rhino.ObjectName(p1, "first"), Rhino.ObjectName(p1), Rhino.ObjectName(pts, "corner"), Rhino.ObjectName(pts(2)))
+P "byname", Array(UBound(Rhino.ObjectsByName("corner")) + 1, UBound(Rhino.ObjectsByName("CORNER")) + 1, Rhino.ObjectsByName("nobody"))
+P "compare", Array(Rhino.CompareGeometry(pts(0), pts(0)), Rhino.CompareGeometry(pts(0), pts(1)))
+' The newest object is the first of the list, as Rhino lists them.
+P "order", Array(Rhino.FirstObject() = dot, Rhino.LastObject() = p1, Rhino.NextObject(dot) = txt, Rhino.NextObject(p1), Rhino.AllObjects()(0) = dot)
+P "created", Array(UBound(Rhino.LastCreatedObjects()), Rhino.LastCreatedObjects()(0) = dot)
+P "bytype", Array(UBound(Rhino.ObjectsByType(1)) + 1, UBound(Rhino.ObjectsByType(2)) + 1, UBound(Rhino.ObjectsByType(1 + 2)) + 1, UBound(Rhino.ObjectsByType(8192)) + 1, UBound(Rhino.ObjectsByType(512)) + 1, Rhino.ObjectsByType(4), UBound(Rhino.ObjectsByType(0)) + 1)
+' Deleting.
+P "delete", Array(Rhino.DeleteObject(p2), Rhino.DeleteObjects(pts), Rhino.IsObject(p2), Rhino.DeleteObject(p2), UBound(Rhino.AllObjects()) + 1)

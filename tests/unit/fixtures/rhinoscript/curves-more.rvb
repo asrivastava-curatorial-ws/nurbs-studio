@@ -1,0 +1,62 @@
+' Curves on surfaces and meshes, where curves meet things, regions, ellipses, fillets and arrows.
+Dim ball, flat, wall, tube, crv, a, b, c, d, e, m, x, y, s, o, up, q, ln
+
+' ---- on a surface
+flat = Rhino.AddPlaneSurface(Rhino.WorldXYPlane(), 20, 10)
+wall = Rhino.AddSrfPt(Array(Array(0,0,0), Array(10,0,0), Array(10,0,10), Array(0,0,10)))
+a = Rhino.AddInterpCrvOnSrf(flat, Array(Array(1,1,0), Array(5,8,0), Array(12,2,0)))
+P "interp", Array(Rhino.CurveStartPoint(a), Rhino.CurveEndPoint(a), Round(Rhino.EvaluateCurve(a, Rhino.CurveClosestPoint(a, Array(5,8,0)))(1), 2), Rhino.IsCurvePlanar(a))
+b = Rhino.AddInterpCrvOnSrfUV(flat, Array(Array(Rhino.SurfaceDomain(flat,0)(0), Rhino.SurfaceDomain(flat,1)(0)), Array(Rhino.SurfaceDomain(flat,0)(1), Rhino.SurfaceDomain(flat,1)(1))))
+P "interpuv", Array(Rhino.CurveStartPoint(b), Rhino.CurveEndPoint(b), Rhino.CurveLength(b))
+ball = Rhino.AddRevSrf(Rhino.AddArc3Pt(Array(0,0,-5), Array(0,0,5), Array(5,0,0)), Array(Array(0,0,0), Array(0,0,1)))
+s = Rhino.ShortPath(ball, Array(5,0,0), Array(0,5,0))
+P "short", Array(Round(Rhino.CurveLength(s), 2), Round(2.5 * Rhino.Pi(), 2), Round(Rhino.Distance(Rhino.CurveMidPoint(s), Array(0,0,0)), 2))
+ln = Rhino.AddLine(Array(2,5,0), Array(18,5,0))
+x = Rhino.OffsetCurveOnSurface(ln, flat, 2)
+P "offsrf", Array(UBound(x) + 1, Rhino.CurveLength(x(0)), Abs(Rhino.CurveStartPoint(x(0))(1) - 5))
+
+' ---- thrown onto things
+c = Rhino.AddCircle(Rhino.MovePlane(Rhino.WorldXYPlane(), Array(10,5,8)), 3)
+x = Rhino.ProjectCurveToSurface(c, flat, Array(0,0,-1))
+P "project", Array(UBound(x) + 1, Rhino.CurveLength(x(0)) - 6 * Rhino.Pi(), Rhino.CurveStartPoint(x(0))(2), Rhino.IsCurveClosed(x(0)))
+m = Rhino.AddMesh(Array(Array(0,0,0), Array(20,0,0), Array(20,10,10), Array(0,10,10)), Array(Array(0,1,2,3)))
+x = Rhino.ProjectCurveToMesh(ln, m, Array(0,0,1))
+P "tomesh", Array(UBound(x) + 1, Rhino.CurveLength(x(0)), Rhino.CurveMidPoint(x(0)))
+y = Rhino.PullCurveToMesh(m, ln)
+P "pull", Array(Rhino.CurveStartPoint(y), Rhino.CurveEndPoint(y), Rhino.CurveLength(y))
+
+' ---- where they meet
+up = Rhino.AddLine(Array(7,2,-3), Array(7,2,9))
+P "crvmesh", Array(Rhino.CurveMeshIntersection(up, m), Rhino.CurveMeshIntersection(up, m, True), Rhino.CurveMeshIntersection(ln, Rhino.AddMesh(Array(Array(0,0,50), Array(1,0,50), Array(0,1,50)), Array(Array(0,1,2)))))
+x = Rhino.CurveSurfaceIntersection(up, flat)
+P "crvsrf", Array(UBound(x) + 1, x(0)(0), x(0)(1), x(0)(3), Rhino.EvaluateCurve(up, x(0)(5)), Rhino.EvaluateSurface(flat, Array(x(0)(7), x(0)(8))))
+q = Rhino.AddLine(Array(-5,5,0), Array(12,5,0))
+x = Rhino.CurveSurfaceIntersection(q, flat)
+P "along", Array(UBound(x) + 1, x(0)(0), x(0)(1), x(0)(2))
+o = Rhino.AddBox(Array(Array(0,20,0), Array(4,20,0), Array(4,24,0), Array(0,24,0), Array(0,20,4), Array(4,20,4), Array(4,24,4), Array(0,24,4)))
+x = Rhino.CurveBrepIntersect(Rhino.AddLine(Array(2,10,2), Array(2,40,2)), o)
+P "crvbrep", Array(UBound(x) + 1, Rhino.IsPoint(x(0)), Rhino.PointCoordinates(x(0))(1) + Rhino.PointCoordinates(x(1))(1), Rhino.CurveBrepIntersect(ln, o))
+
+' ---- regions
+a = Rhino.AddCircle(Rhino.WorldXYPlane(), 5)
+b = Rhino.AddCircle(Rhino.MovePlane(Rhino.WorldXYPlane(), Array(5,0,0)), 5)
+x = Rhino.CurveBooleanUnion(Array(a, b)) : y = Rhino.CurveBooleanIntersection(a, b) : d = Rhino.CurveBooleanDifference(a, b)
+P "regions", Array(Rhino.CurveArea(x(0))(0), Rhino.CurveArea(y(0))(0), Rhino.CurveArea(d(0))(0), UBound(x) + 1, Rhino.CurveBooleanUnion(Array(a, up)))
+P "lens", Array(Round(25 * (2 * Rhino.Pi() / 3 - Sqr(3) / 2), 4), Rhino.CurveArea(x(0))(0) + Rhino.CurveArea(y(0))(0) - 50 * Rhino.Pi())
+
+' ---- ellipses, arrows
+e = Rhino.AddEllipse(Rhino.RotatePlane(Rhino.MovePlane(Rhino.WorldXYPlane(), Array(1,2,3)), 30, Array(0,0,1)), 6, 2)
+P "ellipse", Array(Rhino.IsEllipse(e), Rhino.IsEllipse(ln), Rhino.IsEllipse(a), Rhino.EllipseCenterPoint(e), Rhino.EllipseCenterPoint(ln))
+x = Rhino.EllipseQuadPoints(e)
+P "quads", Array(Rhino.Distance(x(0), Array(1,2,3)), Rhino.Distance(x(1), Array(1,2,3)), Rhino.Distance(x(2), Array(1,2,3)), Rhino.Distance(x(3), Array(1,2,3)), Abs((x(0)(1) - 2) / (x(0)(0) - 1)))
+P "arrows", Array(Rhino.CurveArrows(ln), Rhino.CurveArrows(ln, 3), Rhino.CurveArrows(ln), Rhino.CurveArrows(ln, 1), Rhino.CurveArrows(ln, 0), Rhino.CurveArrows(ln))
+
+' ---- extended until they meet something, and fillets
+q = Rhino.AddLine(Array(0,5,5), Array(3,5,5))
+x = Rhino.ExtendCurve(q, 0, 1, Rhino.AddSrfPt(Array(Array(9,0,0), Array(9,10,0), Array(9,10,10), Array(9,0,10))))
+P "extend", Array(x = q, Rhino.CurveStartPoint(q), Rhino.CurveEndPoint(q), Rhino.ExtendCurve(q, 0, 0, o))
+a = Rhino.AddLine(Array(0,0,0), Array(20,0,0)) : b = Rhino.AddLine(Array(0,0,0), Array(0,20,0))
+x = Rhino.CurveFilletPoints(a, b, 3)
+P "fillet", Array(x(0), x(1), x(2), x(3), x(4), x(5))
+x = Rhino.CurveFilletPoints(a, b, 3, , , False)
+P "params", Array(Rhino.EvaluateCurve(a, x(0)), Rhino.EvaluateCurve(b, x(1)), Rhino.CurveFilletPoints(a, b, 30))

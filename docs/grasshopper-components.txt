@@ -1,0 +1,75 @@
+# The components of Grasshopper as it comes with Rhino 8, by tab and panel: names only.
+# The list is the one in Applicraft's component index (applicraft.com/ghcp_index), read in December 2026,
+# with its misprints put right. The Rhino tab (model objects, layers, materials of a Rhino document) and
+# Kangaroo 2 are not in it. scripts/graph-coverage.mjs measures NURBS Studio's graph against it.
+
+## Params
+Geometry: Point, Vector, Circle, Circular Arc, Curve, Line, Plane, Rectangle, Box, Brep, Extrusion, Mesh, Mesh Face, Point Cloud, SubD, Surface, Twisted Box, Angular Dimension, Annotation Dot, Centermark, Hatch, Leader, Linear Dimension, Ordinate Dimension, Radial Dimension, Text Entity, Block Instance, Field, Geometry, Geometry Cache, Geometry Pipeline, Group, Light, Transform, View
+Primitive: Boolean, Integer, Number, Text, Colour, Complex, Culture, Domain, Domain², Earth Anchor Point, Guid, Matrix, Time, Unit System, Data, Data Path, File Path, Shader
+Input: Number Slider, Panel, Boolean Toggle, Control Knob, Digit Scroller, Value List, Button, MD Slider, Colour Swatch, Gradient, Image Sampler, Calendar, Clock, Colour Picker, Colour Wheel, Graph Mapper, Atom Data, Image Resource, Import 3DM, Import Coordinates, Import Image, Import PDB, Import SHP, Object Details, Read File
+Rhino: Model Attribute Key, Model Block Definition, Model Layer, Model Object, Model Annotation Style, Model Hatch Pattern, Model Linetype, Model Print Width, Model Environment, Model Material, Model Display Mode, Model Viewport, Page Layout
+Util: Cherry Picker, Jump, Param Viewer, Scribble, Data Dam, Data Recorder, Relay, Suirify, Trigger, Timer, Cluster Input, Cluster Output, Data Input, Data Output, Context Bake, Context Print, Get Boolean, Get File Path, Get Geometry, Get Integer, Get Line, Get Number, Get Plane, Get Point, Get String, Fitness Landscape, Galapagos, Gene Pool
+
+## Maths
+Domain: Construct Domain, Deconstruct Domain, Bounds, Consecutive Domains, Divide Domain, Find Domain, Includes, Remap Numbers, Construct Domain², Deconstruct Domain², Bounds 2D, Divide Domain²
+Matrix: Construct Matrix, Deconstruct Matrix, Display Matrix, Invert Matrix, Transpose Matrix, Swap Columns, Swap Rows
+Operators: Addition, Division, Multiplication, Negative, Power, Subtraction, Absolute, Factorial, Integer Division, Modulus, Mass Addition, Mass Multiplication, Relative Differences, Equality, Larger Than, Similarity, Smaller Than, Gate And, Gate Not, Gate Or, Gate Xor, Gate Majority, Gate Nand, Gate Nor, Gate Xnor
+Polynomials: Cube, Cube Root, Square, Square Root, One Over X, Power of 10, Power of 2, Power of E, Log N, Logarithm, Natural logarithm
+Script: Evaluate, Expression, Script, C# Script, IronPython 2 Script, Python 3 Script, GhPython Script, VB Script
+Time: Construct Date, Construct Exotic Date, Construct Smooth Time, Construct Time, Deconstruct Date, Combine Date & Time, Date Range, Interpolate Date
+Trig: Cosine, Sinc, Sine, Tangent, ArcCosine, ArcSine, ArcTangent, CoSecant, CoTangent, Secant, Degrees, Radians, Right Trigonometry, Triangle Trigonometry, Centroid, Circumcentre, Incentre, Orthocentre
+Util: Epsilon, Golden Ratio, Natural logarithm (constant), Pi, Extremes, Maximum, Minimum, Round, Average, Blur Numbers, Clamp, Interpolate data, Truncate, Smooth Numbers, Weighted Average, Complex Argument, Complex Components, Complex Conjugate, Complex Modulus, Create Complex
+
+## Sets
+List: Insert Items, Item Index, List Item, List Length, Partition List, Replace Items, Reverse List, Shift List, Sort List, Split List, Sub List, Dispatch, Null Item, Pick'n'Choose, Replace Nulls, Weave, Combine Data, Sift Pattern, Cross Reference, Longest List, Shortest List
+Sequence: Cull Index, Cull Nth, Cull Pattern, Random Reduce, Char Sequence, Duplicate Data, Fibonacci, Range, Repeat Data, Sequence, Series, Stack Data, Jitter, Random
+Sets: Create Set, Set Difference, Set Difference (S), Set Intersection, Set Majority, Set Union, Carthesian Product, Disjoint, Member Index, Replace Members, SubSet, Delete Consecutive, Find similar member, Key/Value Search
+Text: Characters, Concatenate, Text Join, Text Length, Text Split, Format, Text Case, Text Fragment, Text Trim, Match Text, Replace Text, Sort Text, Text Distance, Text On Surface
+Tree: Clean Tree, Flatten Tree, Graft Tree, Prune Tree, Simplify Tree, Tree Statistics, Trim Tree, Unflatten Tree, Entwine, Explode Tree, Flip Matrix, Merge, Match Tree, Path Mapper, Shift Paths, Split Tree, Stream Filter, Stream Gate, Relative Item, Relative Items, Tree Branch, Tree Item, Construct Path, Deconstruct Path, Path Compare, Replace Paths
+
+## Vector
+Field: Line Charge, Point Charge, Spin Force, Vector Force, Break Field, Merge Field, Evaluate Field, Field Line, Direction Display, Perpendicular Display, Scalar Display, Tensor Display
+Grid: Hexagonal, Radial, Rectangular, Square, Triangular, Populate 2D, Populate 3D, Populate Geometry
+Plane: Deconstruct Plane, XY Plane, XZ Plane, YZ Plane, Construct Plane, Line + Line, Line + Pt, Plane 3Pt, Plane Fit, Plane Normal, Plane Offset, Plane Origin, Adjust Plane, Align Plane, Align Planes, Flip Plane, Plane Closest Point, Plane Coordinates, Rotate Plane
+Point: Construct Point, Deconstruct, Numbers to Points, Points to Numbers, Barycentric, Distance, Point Cylindrical, Point Oriented, Point Polar, To Polar, Closest Point, Closest Points, Cull Duplicates, Point Groups, Project Point, Pull Point, Sort Along Curve, Sort Points, Point Cloud Attributes, Point Cloud Closest Point, Reduce Point Cloud
+Vector: Deconstruct Vector, Vector XYZ, Unit Vector, Unit X, Unit Y, Unit Z, Amplitude, Angle, Cross Product, Dot Product, Reverse, Rotate, Vector 2Pt, Vector Length
+
+## Curve
+Analysis: Control Points, Control Polygon, Curve Middle, Deconstruct Arc, Deconstruct Rectangle, End Points, Polygon Center, Closed, Curvature Graph, Curve Closest Point, Curve Nearest Object, Curve Proximity, Curve Side, Discontinuity, Extremes, Planar, Curvature, Curve Frame, Derivatives, Evaluate Curve, Horizontal Frame, Perp Frame, Point On Curve, Torsion, Curve Domain, Evaluate Length, Length, Length Domain, Length Parameter, Segment Lengths, Point In Curve, Point In Curves
+Division: Contour (ex), Curve Contour, Divide Curve, Dash Pattern, Divide Distance, Divide Length, Shatter, Curve Frames, Horizontal Frames, Perp Frames
+Primitive: Fit Line, Line, Line 2Plane, Line 4Pt, Line SDL, Tangent Lines, Tangent Lines (Ex), Tangent Lines (In), Circle, Circle 3Pt, Circle CNR, Circle Fit, Circle TanTan, Circle TanTanTan, Ellipse, InCircle, InEllipse, Arc, Arc 3Pt, Arc SED, BiArc, Modified Arc, Tangent Arcs, Polygon, Polygon Edge, Rectangle, Rectangle 2Pt, Rectangle 3Pt
+Spline: Bezier Span, Interpolate, Interpolate (t), Kinky Curve, Nurbs Curve, PolyArc, PolyLine, Tangent Curve, Curve On Surface, Geodesic, Iso Curve, Sub Curve, Tween Curve, Knot Vector, Nurbs Curve PWK, Blend Curve, Blend Curve Pt, Catenary, Connect Curves
+Util: Explode, Extend Curve, Flip Curve, Join Curves, Fillet, Fillet Distance, Offset Curve, Offset Curve Loose, Offset on Srf, Project, Pull Curve, Seam, Curve To Polyline, Fit Curve, Polyline Collapse, Rebuild Curve, Reduce, Simplify Curve, Smooth Polyline
+
+## Surface
+Analysis: Box Corners, Box Properties, Deconstruct Box, Evaluate Box, Brep Edges, Brep Topology, Brep Wireframe, Deconstruct Brep, Dimensions, Is Planar, Surface Points, Area, Area Moments, Volume, Volume Moments, Brep Closest Point, Surface Closest Point, Point in Brep, Point in Breps, Point in Trim, Shape in Brep, Evaluate Surface, Osculating Circles, Principal Curvature, Surface Curvature
+Freeform: 4Point Surface, Surface From Points, Boundary Surfaces, Control Point Loft, Edge Surface, Fit Loft, Loft, Loft Options, Network Surface, Ruled Surface, Sum Surface, Extrude, Extrude Along, Extrude Linear, Extrude Point, Fragment Patch, Patch, Pipe, Pipe Variable, Sweep1, Sweep2, Rail Revolution, Revolution
+Primitive: Plane Surface, Plane Through Shape, Bounding Box, Box 2Pt, Box Rectangle, Center Box, Domain Box, Cone, Cylinder, Quad Sphere, Sphere, Sphere 4Pt, Sphere Fit
+SubD: Mesh from SubD, SubD from Mesh, SubD to Brep, MultiPipe, SubD Control Polygon, SubD Edges, SubD Fuse, SubD Vertices, SubD Edge Tags, SubD Vertex Tags
+Util: Divide Surface, Surface Frames, Copy Trim, Isotrim, Retrim, Untrim, Brep Join, Cap Holes, Cap Holes Ex, Merge Faces, Flip, Offset Surface, Offset Surface Loose, Reverse Surface, Transpose Surface, Convex Edges, Edges from Directions, Edges from Faces, Edges from Length, Edges from Points, Edges from Linearity, Fillet Edge
+
+## Mesh
+Analysis: Deconstruct Face, Deconstruct Mesh, Face Normals, Mesh Edges, Face Boundaries, Face Circles, Mesh Inclusion, Mesh Closest Point, Mesh Eval
+Primitive: Construct Mesh, Mesh Colours, Mesh Quad, Mesh Spray, Mesh Triangle, Mesh Box, Mesh Plane, Mesh Sphere, Mesh Sphere Ex
+Triangulation: Convex Hull, Delaunay Edges, Delaunay Mesh, Substrate, Facet Dome, Voronoi, Voronoi 3D, Voronoi Cell, Voronoi Groups, OcTree, Proximity 2D, Proximity 3D, QuadTree, MetaBall, MetaBall(t), MetaBall(t) Custom, Quad Remesh, Quad Remesh Settings, ShrinkWrap, TriRemesh
+Util: Mesh Brep, Mesh Surface, Settings (Custom), Settings (Quality), Settings (Speed), Simple Mesh, Blur Mesh, Cull Faces, Cull Vertices, Delete Faces, Delete Vertices, Disjoint Mesh, Mesh Join, Mesh Shadow, Mesh Split Plane, Smooth Mesh, Align Vertices, Flip Mesh, Quadrangulate, Triangulate, Unify Mesh, Unweld Mesh, Weld Mesh, Exposure, Occlusion
+
+## Intersect
+Mathematical: Brep | Line, Curve | Line, Line | Line, Mesh | Ray, Surface | Line, Brep | Plane, Contour, Contour (ex) (intersect), Curve | Plane, Line | Plane, Mesh | Plane, Plane | Plane, Plane | Plane | Plane, Plane Region, Point Cloud Contour, Point Cloud Section, IsoVist, IsoVist Ray
+Physical: Curve | Curve, Curve | Self, Multiple Curves, Brep | Brep, Brep | Curve, Surface | Curve, Surface Split, Mesh | Curve, Mesh | Mesh, Clash, Collision Many|Many, Collision One|Many
+Region: Split with Brep, Split with Breps, Trim with Brep, Trim with Breps, Trim with Region, Trim with Regions
+Shape: Boundary Volume, Solid Difference, Solid Intersection, Solid Union, Split Brep, Split Brep Multiple, Trim Solid, Region Difference, Region Intersection, Region Union, Mesh Difference, Mesh Intersection, Mesh Split, Mesh Union, Box Slits, Region Slits
+
+## Transform
+Affine: Camera Obscura, Scale, Scale NU, Shear, Shear Angle, Box Mapping, Orient Direction, Project (transform), Project Along, Rectangle Mapping, Triangle Mapping
+Array: Box Array, Curve Array, Linear Array, Polar Array, Rectangular Array, Kaleidoscope
+Euclidean: Mirror, Move, Move Away From, Move To Plane, Orient, Rotate (transform), Rotate 3D, Rotate Axis, Rotate Direction
+Morph: Blend Box, Box Morph, Morph to Mesh, Surface Box, Twisted Box (morph), Bend Deform, Flow, Maelstrom, Mirror Curve, Mirror Surface, Splop, Sporph, Stretch, Surface Morph, Taper, Twist, Map to Surface, Point Deform, Spatial Deform, Spatial Deform (custom)
+Util: Compound, Split, Inverse Transform, Transform (apply), Transform Matrix, Group (make), Merge Group, Named Group, Split Group, Ungroup
+
+## Display
+Colour: Colour CMYK, Colour HSL, Colour HSV, Colour L*ab, Colour LCH, Colour RGB, Colour RGB (f), Colour XYZ, Split AHSL, Split AHSV, Split ARGB
+Dimensions: Gradient Hatch, Pattern Hatch, Text Tag, Text Tag 3D, Aligned Dimension, Line Dimension, Linear Dimension (display), Marker Dimension, Serial Dimension, Angular Dimension (display), Angular Dimensions (Mesh), Arc Dimension, Circular Dimension, Make2D, Make2D Parallel View, Make2D Perspective View, Make2D Rhino View
+Graphs: Bar Graph, Legend, Pie Chart, Quick Graph, Image Gallery, Value Tracker
+Preview: Create Material, Custom Curve Preview, Custom Preview, Deconstruct Material, Cloud Display, Dot Display, Symbol (Advanced), Symbol (Simple), Symbol Display
+Vector: Point List, Point Order, Vector Display, Vector Display Ex

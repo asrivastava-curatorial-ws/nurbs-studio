@@ -1,0 +1,48 @@
+diff --git a/dist/index.js b/dist/index.js
+index 1707ba709c7105b2da21697957682e1b1afd9b9a..af19cd269ca1e7d1ea8108736015b99fe9b57cf8 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -4438,6 +4438,25 @@ function Cn(e) {
+ 		transmit: r !== 1 || e.logical()
+ 	};
+ }
++/* Changed for NURBS Studio (see patches/README.md): fields that nodes have gained since schema 13006, for files that do
++   not carry their own field lists. [from version, node type, name, fields], the newest that applies counts. */
++var newerNodes = [
++	[19e3, 12, "BODY", "highest_node_id:d attributes_groups:p attribute_chains:p surface:p curve:p point:p key:p res_size:f res_linear:f ref_instance:p next:p previous:p state:u owner:p body_type:u nom_geom_state:u shell:p boundary_surface:p boundary_curve:p boundary_point:p region:p edge:p vertex:p index_map_offset:d index_map:p node_id_index_map:p schema_embedding_map:p"],
++	[25e3, 12, "BODY", "highest_node_id:d attributes_groups:p attribute_chains:p surface:p curve:p point:p key:p res_size:f res_linear:f ref_instance:p next:p previous:p state:u owner:p body_type:u nom_geom_state:u shell:p boundary_surface:p boundary_curve:p boundary_point:p region:p edge:p vertex:p index_map_offset:d index_map:p node_id_index_map:p schema_embedding_map:p child:p lowest_node_id:d"],
++	[26100, 12, "BODY", "highest_node_id:d attributes_groups:p attribute_chains:p surface:p curve:p point:p key:p res_size:f res_linear:f ref_instance:p next:p previous:p state:u owner:p body_type:u nom_geom_state:u shell:p boundary_surface:p boundary_curve:p boundary_point:p boundary_mesh:p region:p edge:p vertex:p index_map_offset:d index_map:p node_id_index_map:p schema_embedding_map:p child:p lowest_node_id:d"],
++	[28e3, 12, "BODY", "highest_node_id:d attributes_groups:p attribute_chains:p surface:p curve:p point:p mesh:p polyline:p key:p res_size:f res_linear:f ref_instance:p next:p previous:p state:u owner:p body_type:u nom_geom_state:u shell:p boundary_surface:p boundary_curve:p boundary_point:p boundary_mesh:p boundary_polyline:p region:p edge:p vertex:p index_map_offset:d index_map:p node_id_index_map:p schema_embedding_map:p child:p lowest_node_id:d"],
++	[31e3, 12, "BODY", "highest_node_id:d attributes_groups:p attribute_chains:p surface:p curve:p point:p mesh:p polyline:p key:p res_size:f res_linear:f ref_instance:p next:p previous:p state:u owner:p body_type:u nom_geom_state:u shell:p boundary_surface:p boundary_curve:p boundary_point:p boundary_mesh:p boundary_polyline:p region:p edge:p vertex:p index_map_offset:d index_map:p node_id_index_map:p schema_embedding_map:p child:p lowest_node_id:d mesh_offset_data:p"],
++	[34e3, 12, "BODY", "highest_node_id:d attributes_groups:p attribute_chains:p lattice:p surface:p curve:p point:p mesh:p polyline:p key:p res_size:f res_linear:f ref_instance:p next:p previous:p state:u owner:p body_type:u nom_geom_state:u shell:p boundary_lattice:p boundary_surface:p boundary_curve:p boundary_point:p boundary_mesh:p boundary_polyline:p region:p edge:p vertex:p index_map_offset:d index_map:p node_id_index_map:p schema_embedding_map:p child:p lowest_node_id:d mesh_offset_data:p"],
++	[25e3, 19, "REGION", "node_id:d attributes_groups:p body:p next:p previous:p shell:p type:c owner:p"],
++	[34e3, 19, "REGION", "node_id:d attributes_groups:p body:p next:p previous:p shell:p frame:p type:c owner:p"],
++	[14e3, 70, "LIST", "node_id:d list_type:u notransmit:l owner:p next:p previous:p list_length:d block_length:d finger_index:d finger_block:p list_block:p"],
++	[2e4, 74, "POINTER_LIS_BLOCK", "n_entries:d index_map_offset:d next_block:p entries:p[]"],
++	[34e3, 80, "ATTRIB_DEF", "next:p identifier:p type_id:d actions:u[8] field_names:p legal_owners:l[16] fields:u[]"],
++	[32e3, 38, "INTERSECTION", "node_id:d attributes_groups:p owner:p next:p previous:p geometric_owner:p sense:c surface:p[2] chart:p start:p end:p intersection_data:p"],
++	[32e3, 41, "LIMIT", "type:c term_use:c hvec:h[]"],
++	[32e3, 204, "INTERSECTION_DATA", "uv_type:u values:f[]"]
++].map(([from, type, name, fields]) => ({ from, type, name, fields: mn(fields) }));
++var newerNode = (type, version) => newerNodes.filter((n) => n.type === type && version >= n.from).pop();
+ function wn(e) {
+ 	let t = typeof e == "string" ? Uint8Array.from(e, (e) => e.charCodeAt(0) & 255) : e instanceof ArrayBuffer ? new Uint8Array(e) : new Uint8Array(e.buffer, e.byteOffset, e.byteLength), n = new TextDecoder("latin1").decode(t.subarray(0, Math.min(t.length, 65536))), r = n.indexOf("**END_OF_HEADER"), i = 0;
+ 	if (r >= 0) {
+@@ -4491,7 +4510,7 @@ function wn(e) {
+ 					fields: e
+ 				};
+ 			}
+-		} else t = (l > 13006 ? gn.get(e) : void 0) ?? n, t || _n(`node type ${e} is not in the schema this reader knows (${s}) at ${a.where()}`);
++		} else t = (l > 13006 ? newerNode(e, l) ?? gn.get(e) : void 0) ?? n, t || _n(`node type ${e} is not in the schema this reader knows (${s}) at ${a.where()}`);
+ 		return f.set(e, t), t;
+ 	}, m = /* @__PURE__ */ new Map();
+ 	for (let e = 0; !a.done() && e < 1e8; e++) {
+@@ -4510,7 +4529,7 @@ function wn(e) {
+ 			for (let n = 0; n < t; n++) r.push(Sn(a, e.type));
+ 			i[e.name] = r;
+ 		}
+-		if (d > 0 && Tn.has(e)) for (let e = 0; e < d; e++) a.number("int");
++		if (d > 0) for (let e = 0; e < d; e++) a.number("int");
+ 		m.set(r, {
+ 			type: e,
+ 			name: t.name,

@@ -1,0 +1,308 @@
+import { expect } from 'vitest';
+import { curveLength, dist, isoCurveU, type NurbsCurve, type NurbsSurface } from '../../../src/lib/nurbs/core';
+import { isPeriodic } from '../../../src/lib/nurbs/extra';
+import { isClosedCurve } from '../../../src/lib/nurbs/more';
+import { both, type Case, c, count, lastArea, lastLen, lengths, near, said, selected, where } from './kit';
+
+const PI = Math.PI;
+const TWO_LINES = ['Line 0,0,0 10,0,0', 'Line 12,2,0 12,10,0'];
+const PLATE = ['SrfPt 0,0,0 10,0,0 10,10,0 0,10,0'];
+const WAVE = ['InterpCrv 0,0,0 2,1,0 4,-1,0 6,1,0 8,-1,0 10,0,0 Enter'];
+const ZIGZAG = ['Polyline 0,0,0 4,0,0 4,3,0 8,3,0 Enter'];
+const crv = (d: Parameters<NonNullable<Case['check']>>[0], i = -1): NurbsCurve => d.objects('curve').at(i)?.curve as NurbsCurve;
+
+export const CURVE_CASES: readonly Case[] = [
+  c('Circle', 'Circle 0,0,0 5', lastLen(10 * PI)),
+  c('Circle', 'Circle 3Point 5,0,0 0,5,0 -5,0,0', lastLen(10 * PI)),
+  c('Circle', 'Circle Diameter 0,0,0 10,0,0', lastLen(10 * PI)),
+  c('Arc', 'Arc 5,0,0 -5,0,0 0,5,0', lastLen(5 * PI)),
+  c('Arc', 'Arc Center 0,0,0 5,0,0 0,5,0', lastLen(2.5 * PI)),
+  c('Rectangle', 'Rectangle 0,0,0 4,3,0', lastLen(14)),
+  c('Rectangle', 'Rect Center 0,0,0 2,1.5,0', lastLen(14)),
+  c('Rectangle', 'Rectangle Rounded 1 0,0,0 4,3,0', lastLen(6 + 2 * PI)),
+  c('Rectangle', 'Rectangle 3Point 0,0,0 4,0,0 4,3,0', lastLen(14)),
+  c('Polygon', 'Polygon 6 0,0,0 5,0,0', lastLen(30)),
+  c('Polygon', 'Polygon 4 Circumscribed 0,0,0 5,0,0', lastLen(40)),
+  c(
+    'Polygon',
+    'Polygon 5 Star 0,0,0 5,0,0 2',
+    where((d) => crv(d).points.length === 11),
+  ),
+  c('Ellipse', 'Ellipse 0,0,0 5,0,0 0,3,0', lastArea(15 * PI)),
+  c('Ellipse', 'Ellipse FromFoci -4,0,0 4,0,0 0,3,0', lastArea(15 * PI)),
+  c(
+    'Conic',
+    'Conic 0,0,0 10,0,0 5,5,0 0.5',
+    where((d) => crv(d).degree === 2 && crv(d).points.length === 3),
+  ),
+  c('Parabola', 'Parabola 0,0,0 0,1,0 4', count('curve', 1)),
+  c('Parabola3Pt', 'Parabola3Pt 0,0,0 10,0,0 5,5,0', count('curve', 1)),
+  c('Hyperbola', 'Hyperbola 0,0,0 2,0,0 1 1.5', count('curve', 1)),
+  c('Catenary', 'Catenary 0,0,0 10,0,0 12', lastLen(12, 2)),
+  c('Spiral', 'Spiral 0,0,0 0,0,10 5 1 5', count('curve', 1)),
+  c('Spiral', 'Spiral Flat 0,0,0 5 1 3', count('curve', 1)),
+  c('Helix', 'Helix 0,0,0 0,0,10 5 5', lastLen(Math.hypot(2 * PI * 5 * 5, 10), 1)),
+  c('Polyline', 'Polyline 0,0,0 10,0,0 10,10,0 Close', lastLen(20 + Math.SQRT2 * 10)),
+  c('Polyline', 'PLine 0,0,0 10,0,0 5,5,0 Undo 10,10,0 Enter', lastLen(20)),
+  c('Lines', 'Lines 0,0,0 1,0,0 1,1,0 Enter', count('curve', 2)),
+  c('LineThroughPt', 'LineThroughPt all Enter', lastLen(Math.hypot(10, 10)), ['Points 0,0,0 5,5,0 10,10,0 Enter']),
+  c('CurveThroughPt', 'CurveThroughPt all Enter 3 Interpolated No', count('curve', 1), ['Points 0,0,0 5,5,0 10,0,0 15,5,0 Enter']),
+  c(
+    'CurveThroughPt',
+    'CurveThroughPt all Enter 3 Interpolated Yes',
+    where((d) => isClosedCurve(crv(d), 1e-6)),
+    ['Points 0,0,0 5,5,0 10,0,0 5,-5,0 Enter'],
+  ),
+  c(
+    'CurveThroughPolyline',
+    'CurveThroughPolyline last Enter 3 Interpolated',
+    where((d) => crv(d).degree === 3),
+    ZIGZAG,
+  ),
+  c('InterpCrvOnSrf', 'InterpCrvOnSrf last 1,1,0 5,5,0 9,2,0 Enter', count('curve', 1), PLATE),
+  c('Sketch', 'Sketch 0,0,0 1,1,0 2,0,0 3,1,0 4,0,0 Enter', count('curve', 1)),
+  c('HandleCurve', 'HandleCurve 0,0,0 1,1,0 5,0,0 6,1,0 Enter', count('curve', 1)),
+  c('PointGrid', 'PointGrid 3 4 0,0,0 10,10,0', count('point', 12)),
+  c('PointCloud', 'PointCloud all Enter', both(count('cloud', 1), count('point', 0), said(/3 points/)), ['Points 0,0,0 5,5,0 10,10,0 Enter']),
+  c('ExtractPt', 'ExtractPt last Enter', count('point', 4), ZIGZAG),
+  c('Divide', 'Divide last Enter Number 10 No', count('point', 11), TWO_LINES),
+  c('Divide', 'Divide last Enter Length 2 Yes', count('curve', 5), ['Line 0,0,0 10,0,0']),
+  c('BlendCrv', 'BlendCrv #1;10,0,0 #2;12,2,0 Curvature 1', count('curve', 3), TWO_LINES),
+  c(
+    'BlendCrv',
+    ['Blend #1;10,0,0 #2;12,2,0 Tangency 1', 'Move #2 Enter 0,0,0 0,3,0'],
+    // History: the blend follows the line that was moved.
+    where((d) => d.objects('curve').some((o) => o.curve && dist(o.curve.points.at(-1) as number[], [12, 5, 0]) < 1e-9 && o.curve.degree > 1)),
+    TWO_LINES,
+  ),
+  c('ArcBlend', 'ArcBlend #1;10,0,0 #2;12,2,0', count('curve', 4), TWO_LINES),
+  c('TweenCurves', 'TweenCurves #1 #2 3', count('curve', 5), ['Line 0,0,0 10,0,0', 'Line 0,8,0 10,8,0']),
+  c(
+    'Connect',
+    'Connect #1;5,0,0 #2;12,8,0',
+    where((d) => lengths(d).join() === '12,10'),
+    TWO_LINES,
+  ),
+  c('Chamfer', 'Chamfer 1 1 #1;5,0,0 #2;12,8,0', both(count('curve', 3), lastLen(9)), TWO_LINES),
+  c(
+    'FilletCorners',
+    'FilletCorners last Enter 1',
+    where((d) => Math.abs(curveLength(crv(d)) - (11 - 4 + PI)) < 1e-6),
+    ZIGZAG,
+  ),
+  c('CurveBoolean', 'CurveBoolean #1 Enter #2 Enter Union Yes', count('curve', 1), ['Circle 0,0,0 5', 'Circle 6,0,0 5']),
+  c('CurveBoolean', 'CurveBoolean #1 Enter #2 Enter Intersection No', count('curve', 3), ['Circle 0,0,0 5', 'Circle 6,0,0 5']),
+  c('CloseCrv', 'CloseCrv last Enter', both(lastLen(11 + Math.hypot(8, 3)), said(/1 closed/)), ZIGZAG),
+  c('CrvStart', 'CrvStart last Enter', count('point', 1), ZIGZAG),
+  c('CrvEnd', 'CrvEnd last Enter', count('point', 1), ZIGZAG),
+  c(
+    'CrvSeam',
+    'CrvSeam last 0,5,0',
+    where((d) => dist(crv(d).points[0] as number[], [0, 5, 0]) < 1e-6),
+    ['Circle 0,0,0 5'],
+  ),
+  c('SubCrv', 'SubCrv last 2,0,0 7,0,0 No', lastLen(5), ['Line 0,0,0 10,0,0']),
+  c(
+    'DeleteSubCrv',
+    'DeleteSubCrv last 2,0,0 7,0,0',
+    both(
+      count('curve', 2),
+      where((d) => lengths(d).sort().join() === '2,3'),
+    ),
+    ['Line 0,0,0 10,0,0'],
+  ),
+  c('DeleteSubCrv', 'DeleteSubCrv last 5,0,0 0,5,0', lastLen(7.5 * PI), ['Circle 0,0,0 5']),
+  c('ExtractSubCrv', 'ExtractSubCrv last;4,1,0 No', count('curve', 3), ZIGZAG),
+  c('Extend', 'Extend last;10,0,0 2 Line', lastLen(12), ['Line 0,0,0 10,0,0']),
+  c('Extend', 'Extend last;5,0,0 2 Arc', lastLen(5 * PI + 2, 3), ['Arc 5,0,0 -5,0,0 0,5,0']),
+  c('ExtendDynamic', 'ExtendDynamic last;10,0,0 Line 13,0,0', lastLen(13), ['Line 0,0,0 10,0,0']),
+  c('ContinueCurve', 'ContinueCurve last;10,0,0 13,2,0 15,0,0 Enter', count('curve', 1), ['Line 0,0,0 10,0,0']),
+  c('ContinueInterpCrv', 'ContinueInterpCrv last;10,0,0 13,2,0 15,0,0 Enter', count('curve', 1), ['Line 0,0,0 10,0,0']),
+  c(
+    'Match',
+    'Match #2;10,1,0 #1;10,0,0 Tangency No',
+    where((d) => dist(crv(d).points[0] as number[], [10, 0, 0]) < 1e-9),
+    ['Line 0,0,0 10,0,0', 'InterpCrv 10,1,0 13,3,0 16,1,0 Enter'],
+  ),
+  c('MatchCrvDir', 'MatchCrvDir #1 #2 Enter', said(/1 turned round/), ['Line 0,0,0 10,0,0', 'Line 10,5,0 0,5,0']),
+  c('Fair', 'Fair last Enter 0.5 10', count('curve', 1), WAVE),
+  c('Symmetry', 'Symmetry last 5,-5,0 5,5,0', both(count('curve', 1), lastLen(10 * PI)), ['Arc 5,5,0 5,-5,0 0,0,0']),
+  c('FitCrv', 'FitCrv last Enter 0.01 3', count('curve', 1), WAVE),
+  c(
+    'SimplifyCrv',
+    'SimplifyCrv all Enter',
+    both(
+      said(/2 simplified/),
+      where(
+        (d) =>
+          d
+            .objects('curve')
+            .map((o) => o.curve?.degree)
+            .join() === '1,2',
+      ),
+    ),
+    ['InterpCrv 0,0,0 3,0,0 7,0,0 10,0,0 Enter', 'Circle 0,10,0 5', 'Rebuild last Enter 24 3'],
+  ),
+  c(
+    'ReducePolyline',
+    'ReducePolyline last Enter 0.01',
+    both(
+      said(/2 corners dropped/),
+      where((d) => crv(d).points.length === 3),
+    ),
+    ['Polyline 0,0,0 5,0,0 10,0,0 10,5,0 10,10,0 Enter'],
+  ),
+  c('RebuildCrvNonUniform', 'RebuildCrvNonUniform last Enter 6 3', count('curve', 1), ZIGZAG),
+  c('MakeUniform', 'MakeUniform last Enter', count('curve', 1), WAVE),
+  c(
+    'MakePeriodic',
+    ['MakePeriodic last Enter', 'MakeNonPeriodic last Enter'],
+    where((d) => isClosedCurve(crv(d), 1e-6)),
+    ['Curve 0,0,0 10,0,0 10,10,0 0,10,0 -5,5,0 0,0,0 Enter'],
+    ['MakeNonPeriodic'],
+  ),
+  c(
+    'MakePeriodic',
+    'MakePeriodic last Enter',
+    where((d) => isClosedCurve(crv(d), 1e-6) && isPeriodic(crv(d))),
+    ['Curve 0,0,0 10,0,0 10,10,0 0,10,0 Enter'],
+  ),
+  c(
+    'MakePeriodic',
+    'MakePeriodic last Enter U',
+    where((d) => isPeriodic(isoCurveU(d.objects('surface').at(-1)?.surface as NurbsSurface, 0))),
+    ['Curve 0,0,0 10,0,0 10,10,0 0,10,0 Enter', 'ExtrudeCrv last Enter 5'],
+  ),
+  c('ConvertToBeziers', 'ConvertToBeziers last Enter', both(count('curve', 3), said(/3 B.zier pieces/)), WAVE),
+  c(
+    'Convert',
+    'Convert last Enter Lines 0.01',
+    where((d) => crv(d).degree === 1),
+    WAVE,
+  ),
+  c(
+    'Convert',
+    'Convert last Enter Arcs 0.01',
+    where((d) => crv(d).degree === 2),
+    WAVE,
+  ),
+  c('InsertKink', 'InsertKink last 5,0,0', count('curve', 1), WAVE),
+  c(
+    'RemoveKnot',
+    'RemoveKnot last 5,0,0',
+    where((d) => crv(d).points.length === 5),
+    WAVE,
+  ),
+  c('RemoveMultiKnot', 'RemoveMultiKnot last Enter', count('curve', 1), [...WAVE, 'InsertKink last 5,0,0']),
+  c(
+    'RemoveControlPoint',
+    'RemoveControlPoint last 4,-1,0',
+    where((d) => crv(d).points.length === 5),
+    WAVE,
+  ),
+  c('InsertLineIntoCrv', 'InsertLineIntoCrv last 2,1,0 6,1,0', count('curve', 1), WAVE),
+  c(
+    'Weight',
+    'Weight last 5,5,0 4',
+    where((d) => crv(d).weights.includes(4)),
+    ['Curve 0,0,0 5,5,0 10,0,0 Enter'],
+  ),
+  c('ModifyRadius', 'ModifyRadius last Enter 8', lastLen(16 * PI), ['Circle 0,0,0 5']),
+  c('MarkFoci', 'MarkFoci last Enter', count('point', 2), ['Ellipse 0,0,0 5,0,0 0,3,0']),
+  c(
+    'RevCloud',
+    'RevCloud 0,0,0 10,0,0 10,6,0 0,6,0 Enter 2',
+    where((d) => isClosedCurve(crv(d), 1e-6)),
+  ),
+  c('Offset', 'Offset last 1 Enter', lastLen(12 * PI), ['Circle 0,0,0 5']),
+  c('Offset', 'Offset last 1 1,0,0', lastLen(8 * PI), ['Circle 0,0,0 5']),
+  c(
+    'Offset',
+    ['Offset last 2 0,5,0', 'Move #1 Enter 0,0,0 0,10,0'],
+    // History: the offset follows its curve.
+    where((d) => dist(crv(d).points[0] as number[], [0, 12, 0]) < 1e-9),
+    ['Line 0,0,0 10,0,0'],
+  ),
+  c('OffsetMultiple', 'OffsetMultiple last Enter 1 3', count('curve', 4), ['Line 0,0,0 10,0,0']),
+  c('OffsetCrvOnSrf', 'OffsetCrvOnSrf #2 #1 1', count('curve', 2), [...PLATE, 'Line 1,5,0 9,5,0']),
+  c(
+    'OffsetNormal',
+    'OffsetNormal #2 #1 2',
+    where((d) => Math.abs((crv(d).points[0] as number[])[2] as number) === 2),
+    [...PLATE, 'Line 1,5,0 9,5,0'],
+  ),
+  c('Fin', 'Fin #2 #1 2', count('surface', 2), [...PLATE, 'Line 1,5,0 9,5,0']),
+  c(
+    'Ribbon',
+    'Ribbon last 2',
+    where((d) => Math.abs((d.last().brep?.area ?? 0) - 20) < 1e-6),
+    ['Line 0,0,0 10,0,0'],
+  ),
+  c(
+    'Slab',
+    'Slab last 1 5',
+    where((d) => Math.abs((d.last().brep?.volume ?? 0) - 50) < 1e-6 && d.last().brep?.solid === true),
+    ['Line 0,0,0 10,0,0'],
+  ),
+  c('CSec', 'CSec #1 #2 #3 Enter No 5,-5,0 5,15,0 Enter', both(count('curve', 4), said(/1 section curves/)), ['Line 0,0,0 10,0,0', 'Line 0,5,3 10,5,3', 'Line 0,10,0 10,10,0']),
+  // One arc seen from above and one seen from the front: the curve in space that looks like both.
+  c('Crv2View', 'Crv2View #1 #2', count('curve', 3), ['Arc 0,0,0 10,0,0 5,3,0', 'SetView Front', 'Arc 0,0,0 10,0,0 5,3,0']),
+  c('ShortPath', 'ShortPath last 1,1,0 9,9,0', both(lastLen(Math.hypot(8, 8), 4), said(/Length 11\.31/)), PLATE),
+  c('PolylineOnMesh', 'PolylineOnMesh last 1,1,5 9,9,5 Enter', lastLen(Math.hypot(8, 8)), [...PLATE, 'Mesh last Enter 0.05']),
+  c('IntersectSelf', 'IntersectSelf last Enter', both(count('point', 1), said(/1 crossings/)), ['InterpCrv 0,0,0 10,10,0 10,0,0 0,10,0 Enter']),
+  c('CrvDeviation', 'CrvDeviation #1 #2', said(/Greatest distance 8, least 8/), ['Line 0,0,0 10,0,0', 'Line 0,8,0 10,8,0']),
+  c('Curvature', 'Curvature last 5,0,0', said(/Radius of curvature 5 /), ['Circle 0,0,0 5']),
+  c('Radius', 'Radius last 5,0,0', said(/Radius 5\./), ['Circle 0,0,0 5']),
+  c('Diameter', 'Diameter last 5,0,0', said(/Diameter 10\./), ['Circle 0,0,0 5']),
+  c('Angle', 'Angle 0,0,0 10,0,0 0,0,0 0,10,0', said(/Angle 90°/)),
+  c('Domain', 'Domain all Enter', said(/Curve domain 0 to 1/), ['Line 0,0,0 10,0,0']),
+  c('EvaluatePt', 'EvaluatePt 1,2,3 Enter', said(/World 1, 2, 3; CPlane 1, 2, 3/)),
+  c('ClosestPt', 'ClosestPt #1 Enter 5,5,0', both(count('point', 1), said(/Distance 5/)), ['Line 0,0,0 10,0,0']),
+  c('ClosestPt', 'ClosestPt #1 #2', both(count('point', 2), said(/Distance 3/)), ['Line 0,0,0 10,0,0', 'Line 0,3,0 10,3,5']),
+  c('Length', 'Length all Enter', said(/Length 18 \(2 curves\) mm/), TWO_LINES),
+  c(
+    'CurvatureGraph',
+    ['CurvatureGraph last Enter 1', 'CurvatureGraphOff'],
+    where((d) => d.session.overlays.size === 0),
+    WAVE,
+    ['CurvatureGraphOff'],
+  ),
+  c(
+    'ShowEnds',
+    'ShowEnds',
+    where((d) => d.session.overlays.get('ends')?.[0]?.points.length === 4),
+    TWO_LINES,
+  ),
+  c(
+    'ShowEndsOff',
+    ['ShowEnds', 'ShowEndsOff'],
+    where((d) => d.session.overlays.size === 0),
+    TWO_LINES,
+  ),
+  c(
+    'ShowDir',
+    ['ShowDir all Enter', 'ShowDirOff'],
+    where((d) => d.session.overlays.size === 0),
+    TWO_LINES,
+    ['ShowDirOff'],
+  ),
+  c(
+    'ExtractCurvatureGraph',
+    'ExtractCurvatureGraph last Enter',
+    where((d) => d.objects('curve').length > 10),
+    WAVE,
+  ),
+  c('ExtractControlPolygon', 'ExtractControlPolygon all Enter', count('curve', 2), WAVE),
+  c('SelSelfIntersectingCrv', 'SelSelfIntersectingCrv', selected(1), ['InterpCrv 0,0,0 10,10,0 10,0,0 0,10,0 Enter', 'Line 0,20,0 5,20,0']),
+  c('SelPlanarSrf', 'SelPlanarSrf', selected(1), PLATE),
+  // Upright, through its centre, its start and its end: a quarter of a circle of radius 5, the short way.
+  c(
+    'Arc',
+    'Arc Center w10,0,5 w10,0,0 w15,0,5',
+    both(
+      lastLen((5 * Math.PI) / 2),
+      where((d) => d.last().curve?.points.every((p) => near(p[1], 0) && p[0] >= 10 - 1e-9 && p[2] <= 5 + 1e-9)),
+    ),
+  ),
+];
+void expect;

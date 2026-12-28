@@ -1,0 +1,64 @@
+' Layers, colours and linetypes; hiding, locking and selecting; groups; text kept with objects; the document.
+Dim a, b, c, d, n
+a = Rhino.AddPoint(Array(0,0,0)) : b = Rhino.AddPoint(Array(1,0,0)) : c = Rhino.AddPoint(Array(2,0,0)) : d = Rhino.AddLine(Array(0,0,0), Array(5,0,0))
+
+' ---- layers
+P "layers", Array(Rhino.LayerCount(), Rhino.CurrentLayer(), Rhino.IsLayer("Walls"))
+P "addlayer", Array(Rhino.AddLayer("Walls", RGB(255, 0, 0)), Rhino.AddLayer("Hidden", RGB(0, 0, 255), False, True), Rhino.AddLayer("walls"), Rhino.AddLayer(), Rhino.LayerCount())
+P "islayer", Array(Rhino.IsLayer("WALLS"), Rhino.IsLayerCurrent("Walls"), Rhino.IsLayerEmpty("Walls"), Rhino.IsLayerLocked("Hidden"), Rhino.IsLayerOn("Hidden"), Rhino.IsLayerVisible("Walls"), Rhino.IsLayerSelectable("Hidden"), Rhino.IsLayerChangeable("Walls"), Rhino.IsLayerReference("Walls"), Rhino.IsLayerExpanded("Walls"))
+P "nolayer", Array(Rhino.IsLayerLocked("Nowhere"), Rhino.LayerColor("Nowhere"), Rhino.ObjectsByLayer("Nowhere"))
+P "tree", Array(Rhino.IsLayerChildOf("Walls", "Hidden"), Rhino.IsLayerParentOf("Walls", "Hidden"), Rhino.LayerChildCount("Walls"), Rhino.LayerChildren("Walls"), Rhino.ParentLayer("Walls"))
+P "colour", Array(Rhino.LayerColor("Walls"), Rhino.LayerColor("Walls", RGB(0, 255, 0)), Rhino.LayerColor("Walls"))
+P "lock", Array(Rhino.LayerLocked("Walls"), Rhino.LayerLocked("Walls", True), Rhino.LayerLocked("Walls"), Rhino.LayerLocked("Walls", False))
+P "visible", Array(Rhino.LayerVisible("Hidden"), Rhino.LayerVisible("Hidden", True), Rhino.LayerVisible("Hidden"))
+P "linetype", Array(Rhino.LayerLinetype("Walls"), Rhino.LayerLinetype("Walls", "dashed"), Rhino.LayerLinetype("Walls"), Rhino.LayerLinetype("Walls", "Wobbly"))
+P "linetypes", Array(Rhino.IsLinetype("Dashed"), Rhino.IsLinetype("Wobbly"), Rhino.IsLinetypeReference("Dashed"), Rhino.LinetypeCount(), UBound(Rhino.LinetypeNames()) + 1, Rhino.LinetypeNames(True)(0))
+P "ids", Array(Rhino.LayerId("walls"), Rhino.LayerName("WALLS"), UBound(Rhino.LayerIds()) + 1, Rhino.LayerOrder("Walls") > 0)
+P "current", Array(Rhino.CurrentLayer("Walls"), Rhino.CurrentLayer())
+n = Rhino.AddPoint(Array(9,9,9))
+P "onlayer", Array(Rhino.ObjectLayer(n), Rhino.ObjectLayer(a), Rhino.IsLayerEmpty("Walls"), UBound(Rhino.ObjectsByLayer("Walls")) + 1)
+P "objlayer", Array(Rhino.ObjectLayer(a, "Walls"), Rhino.ObjectLayer(a), Rhino.ObjectLayer(Array(b, c), "Walls"), Rhino.ObjectLayer(b), Rhino.ObjectLayer(c, "Nowhere"), UBound(Rhino.ObjectsByLayer("walls", True)) + 1)
+P "rename", Array(Rhino.RenameLayer("Walls", "Brick"), Rhino.ObjectLayer(a), Rhino.CurrentLayer(), Rhino.IsLayer("Walls"), Rhino.RenameLayer("Brick", "Hidden"))
+P "delete", Array(Rhino.DeleteLayer("Brick"), Rhino.DeleteLayer("Hidden"), Rhino.IsLayer("Hidden"), Rhino.CurrentLayer("Default"), Rhino.DeleteLayer("Brick"), Rhino.PurgeLayer("Brick"), Rhino.IsLayer("Brick"), Rhino.IsObject(a), Rhino.IsObject(d))
+P "names", Rhino.LayerNames(True)
+
+' ---- colours and linetypes of objects
+Rhino.UnselectAllObjects
+a = Rhino.AddPoint(Array(0,0,0)) : b = Rhino.AddPoint(Array(1,0,0)) : c = Rhino.AddPoint(Array(2,0,0))
+P "ocolour", Array(Rhino.ObjectColor(a), Rhino.ObjectColorSource(a), Rhino.ObjectColor(a, RGB(1, 2, 3)), Rhino.ObjectColor(a), Rhino.ObjectColorSource(a), Rhino.ObjectColor(Array(b, c), vbRed), Rhino.ObjectColor(b))
+P "bycolour", Array(UBound(Rhino.ObjectsByColor(vbRed)) + 1, Rhino.ObjectsByColor(RGB(9, 9, 9)))
+P "source", Array(Rhino.ObjectColorSource(a, 0), Rhino.ObjectColorSource(a), Rhino.ObjectColor(a), Rhino.ObjectColorSource(a, 1), Rhino.ObjectColorSource(a), Rhino.ObjectColorSource(a, 7))
+P "olinetype", Array(Rhino.ObjectLinetype(d), Rhino.ObjectLinetypeSource(d), Rhino.ObjectLinetype(d, "Hidden"), Rhino.ObjectLinetype(d), Rhino.ObjectLinetypeSource(d), Rhino.ObjectLinetypeSource(d, 0), Rhino.ObjectLinetype(d), Rhino.ObjectLinetype(d, "Wobbly"))
+P "match", Array(Rhino.MatchObjectAttributes(Array(b, c), a), Rhino.ObjectColor(b) = Rhino.ObjectColor(a), Rhino.MatchObjectAttributes(b), Rhino.ObjectColorSource(b))
+
+' ---- hiding, locking, selecting
+P "hide", Array(Rhino.HideObject(a), Rhino.IsObjectHidden(a), Rhino.IsObjectNormal(a), Rhino.IsVisibleInView(a), Rhino.IsObjectSelectable(a), UBound(Rhino.HiddenObjects()) + 1, Rhino.ShowObject(a), Rhino.IsObjectHidden(a), Rhino.HideObjects(Array(a, b)), Rhino.ShowObjects(Array(a, b)), Rhino.HiddenObjects())
+P "lock", Array(Rhino.LockObject(a), Rhino.IsObjectLocked(a), Rhino.IsObjectNormal(a), Rhino.IsObjectSelectable(a), UBound(Rhino.LockedObjects()) + 1, Rhino.UnlockObject(a), Rhino.LockObjects(Array(a, b)), Rhino.UnlockObjects(Array(a, b)), Rhino.LockedObjects())
+P "normal", Array(UBound(Rhino.NormalObjects()) + 1, UBound(Rhino.VisibleObjects()) + 1)
+P "select", Array(Rhino.SelectedObjects(), Rhino.SelectObject(a), Rhino.IsObjectSelected(a), Rhino.IsObjectSelected(b), Rhino.SelectObjects(Array(b, c)), UBound(Rhino.SelectedObjects()) + 1, UBound(Rhino.UnselectedObjects()) + 1)
+P "unselect", Array(Rhino.UnselectObject(a), Rhino.UnselectObjects(Array(b, c)), Rhino.SelectedObjects(), Rhino.SelectObject(a), UBound(Rhino.InvertSelectedObjects()) + 1, Rhino.IsObjectSelected(a), Rhino.UnselectAllObjects(), Rhino.UnselectAllObjects())
+P "pickall", Array(UBound(Rhino.AllObjects(True)) + 1, UBound(Rhino.SelectedObjects()) + 1)
+Rhino.UnselectAllObjects
+Rhino.FlashObject Array(a, b)
+
+' ---- groups
+P "groups", Array(Rhino.GroupCount(), Rhino.GroupNames(), Rhino.IsGroup("Pair"))
+P "addgroup", Array(Rhino.AddGroup("Pair"), Rhino.AddGroup(), Rhino.GroupCount(), Rhino.IsGroup("Pair"), Rhino.IsGroupEmpty("Pair"))
+P "togroup", Array(Rhino.AddObjectToGroup(a, "Pair"), Rhino.AddObjectsToGroup(Array(b, c), "Pair"), Rhino.AddObjectToGroup(a, "Nobody"), Rhino.IsGroupEmpty("Pair"), Rhino.IsObjectInGroup(a), Rhino.IsObjectInGroup(a, "Pair"), Rhino.IsObjectInGroup(a, "Other"), Rhino.IsObjectInGroup(d))
+P "ofgroup", Array(Rhino.ObjectGroups(a), Rhino.ObjectGroups(d), Rhino.ObjectTopGroup(a), Rhino.ObjectTopGroup(d), UBound(Rhino.ObjectsByGroup("Pair")) + 1)
+P "groupstate", Array(Rhino.HideGroup("Pair"), Rhino.IsObjectHidden(b), Rhino.ShowGroup("Pair"), Rhino.LockGroup("Pair"), Rhino.IsObjectLocked(c), Rhino.UnlockGroup("Pair"))
+P "ungroup", Array(Rhino.RemoveObjectFromGroup(a, "Pair"), Rhino.RemoveObjectFromGroup(a, "Pair"), Rhino.RemoveObjectsFromGroup(Array(a, b), "Pair"), Rhino.RemoveObjectFromAllGroups(c), Rhino.RemoveObjectFromAllGroups(c), Rhino.IsGroupEmpty("Pair"))
+P "regroup", Array(Rhino.AddObjectsToGroup(Array(a, b), "Pair"), Rhino.RenameGroup("Pair", "Twins"), Rhino.ObjectGroups(a), Rhino.IsGroup("Pair"), Rhino.DeleteGroup("Twins"), Rhino.IsObjectInGroup(a), Rhino.IsGroup("Twins"), Rhino.DeleteGroup("Twins"))
+
+' ---- text kept with objects and with the model
+P "usertext", Array(Rhino.IsUserText(a), Rhino.SetUserText(a, "maker", "Asha"), Rhino.SetUserText(a, "year", 2026), Rhino.IsUserText(a), Rhino.GetUserText(a), Rhino.GetUserText(a, "maker"), Rhino.GetUserText(a, "year"), Rhino.GetUserText(a, "nothing"), Rhino.SetUserText(a, "year"), Rhino.GetUserText(a))
+P "doctext", Array(Rhino.IsDocumentUserText(), Rhino.SetDocumentUserText("exhibit", "Gears"), Rhino.GetDocumentUserText("exhibit"), Rhino.GetDocumentUserText(), Rhino.DocumentUserTextCount(), Rhino.IsDocumentUserText(), Rhino.SetDocumentUserText("exhibit"), Rhino.DocumentUserTextCount(), Rhino.GetDocumentUserText("exhibit"))
+P "docdata", Array(Rhino.IsDocumentData(), Rhino.SetDocumentData("Tools", "drill", "6 mm"), Rhino.SetDocumentData("Tools", "saw", "fine"), Rhino.SetDocumentData("Shop", "bench", "2"), Rhino.DocumentDataCount(), Rhino.GetDocumentData(), Rhino.GetDocumentData("Tools"), Rhino.GetDocumentData("Tools", "drill"), Rhino.GetDocumentData("Tools", "glue"))
+P "docdata2", Array(Rhino.DeleteDocumentData("Tools", "saw"), Rhino.GetDocumentData("Tools"), Rhino.DeleteDocumentData("Tools"), Rhino.GetDocumentData(), Rhino.DeleteDocumentData(), Rhino.IsDocumentData(), Rhino.DocumentUserTextCount())
+
+' ---- the document
+P "doc", Array(Rhino.DocumentName(), Rhino.DocumentPath(), Rhino.Notes(), Rhino.Notes("Made by a script"), Rhino.Notes(), Rhino.IsDocumentModified(), Rhino.DocumentModified(), Rhino.EnableRedraw(False), Rhino.EnableRedraw(True))
+Rhino.Redraw
+P "units", Array(Rhino.UnitSystem(), Rhino.UnitSystemName(), Rhino.UnitSystemName(True), Rhino.UnitSystemName(True, False), Rhino.UnitSystemName(False, True, True), Rhino.UnitScale(4), Rhino.UnitScale(8), Rhino.UnitScale(2, 4), Rhino.UnitScale(99))
+P "tolerance", Array(Rhino.UnitAbsoluteTolerance(), Rhino.UnitAbsoluteTolerance(0.01), Rhino.UnitAbsoluteTolerance(), Rhino.UnitAbsoluteTolerance(-1), Rhino.UnitAngleTolerance(), Rhino.UnitRelativeTolerance(), Rhino.UnitDistanceDisplayPrecision())
+P "setunits", Array(Rhino.UnitSystem(4), Rhino.UnitSystem(), Rhino.UnitSystemName(), Rhino.UnitSystem(77), Rhino.UnitSystem(2))

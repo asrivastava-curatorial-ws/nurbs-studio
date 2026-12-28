@@ -1,0 +1,186 @@
+name: Release
+
+# A tag such as v1.0.0 builds the installers for every system, with the render engine packed
+# in, attaches them to a draft with the manual, the source and their checksums, and publishes it.
+on:
+  push:
+    tags: ["v*"]
+  # By hand: adds the installers of one system, or of all, to a release that exists.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release's tag (such as v1.0.0)
+        required: true
+      platform:
+        description: Which installers to build
+        type: choice
+        options: [all, linux, windows, macos]
+        default: all
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+
+jobs:
+  plan:
+    name: Draft
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.TAG }}
+      - id: plan
+        env:
+          ONLY: ${{ inputs.platform || 'all' }}
+        run: |
+          all='[{"key":"linux","name":"Linux","os":"ubuntu-22.04","bundles":"deb,rpm"},{"key":"windows","name":"Windows","os":"windows-latest","bundles":"nsis"},{"key":"macos","name":"macOS, Apple silicon","os":"macos-latest","bundles":"app,dmg"}]'
+          echo "matrix=$(jq -c --arg only "$ONLY" '{include: [.[] | select($only == "all" or .key == $only)]}' <<< "$all")" >> "$GITHUB_OUTPUT"
+      - name: The version is the tag's
+        run: test "v$(jq -r .version package.json)" = "${TAG%%-build*}"
+      - name: A draft to put the installers in
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 && exit 0
+          version="$(jq -r .version package.json)"
+          awk -v v="## $version" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          {
+            echo
+            echo "**Installing:** [Linux](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/INSTALLATION_LINUX.md) · [Windows and macOS](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/INSTALLATION_WINDOWS.md) · [What it cannot do](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/KNOWN_LIMITATIONS.md)"
+            echo
+            echo "The installers hold Blender with Cycles as a separate program under the GPL 3; its source is at https://download.blender.org/source/."
+          } >> notes.md
+          gh release create "$TAG" --draft --verify-tag --title "NURBS Studio $version" --notes-file notes.md
+
+  build:
+    name: ${{ matrix.name }}
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.TAG }}
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev librsvg2-dev rpm patchelf file xvfb squashfs-tools libsm6 libice6 libgl1
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.97.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Blender's Cycles with a Python of its own, every file checked against src-tauri/cycles/.
+      - name: The render engine
+        run: node scripts/fetch-cycles.mjs
+      # Making a disk image fails now and then on GitHub's Macs; what is compiled is kept for a second try.
+      - name: Installers
+        shell: bash
+        run: pnpm tauri build --bundles ${{ matrix.bundles }} || pnpm tauri build --bundles ${{ matrix.bundles }}
+      # The finished program does a job without its window. What it says is for reading: it does
+      # not hold up the release.
+      - name: Try the program from the command line
+        continue-on-error: true
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a node tests/desktop/cli.mjs; else node tests/desktop/cli.mjs; fi
+      # The tool that makes AppImages copies and changes every library in an app, and the engine
+      # has a hundred that find one another as they are: it goes in when the image is made.
+      - name: AppImage
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        run: |
+          mv src-tauri/resources/cycles "$RUNNER_TEMP/cycles"
+          mkdir src-tauri/resources/cycles
+          cp "$RUNNER_TEMP/cycles/README.txt" src-tauri/resources/cycles/
+          pnpm tauri build --bundles appimage
+          if ! node scripts/cycles-into-appimage.mjs src-tauri/target/release/bundle/appimage/*.AppImage "$RUNNER_TEMP/cycles"; then
+            rm -f src-tauri/target/release/bundle/appimage/*.AppImage
+            echo "::error::The render engine did not go into the AppImage, so there is none in this release."
+            exit 1
+          fi
+      - name: Try the AppImage
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: |
+          xvfb-run -a "$PWD"/src-tauri/target/release/bundle/appimage/*.AppImage run \
+            --do "Box 0,0,0 20,20,0 10" --do "RenderSize 160 120 8" --render "$RUNNER_TEMP/box.png"
+          test -s "$RUNNER_TEMP/box.png"
+      - name: Add them to the draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out
+          for file in src-tauri/target/release/bundle/*/*; do
+            case "$file" in
+              *.deb | *.rpm | *.AppImage | *-setup.exe | *.dmg)
+                name="$(basename "$file")"
+                cp "$file" "out/${name// /-}"
+                ;;
+            esac
+          done
+          ls -l out
+          gh release upload "$TAG" out/* --clobber
+
+  publish:
+    name: Manual, source, checksums
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.TAG }}
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: The manual as a PDF
+        run: |
+          sudo apt-get update && sudo apt-get install -y pandoc fonts-liberation
+          python3 tools/build_manual.py
+          test -s build/NURBS-Studio-Manual.pdf
+      - name: Look over what there is, and publish it
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          mkdir all
+          git archive --format=zip -9 --prefix="nurbs-studio-$version/" --output="all/nurbs-studio-$version-source.zip" HEAD
+          unzip -tq "all/nurbs-studio-$version-source.zip"
+          cp build/NURBS-Studio-Manual.pdf all/
+          gh release upload "$TAG" all/* --clobber
+          gh release download "$TAG" --dir all --clobber
+          rm -f all/SHA256SUMS
+          for ending in .deb .rpm -setup.exe .dmg; do
+            ls all/*"$ending" > /dev/null 2>&1 || { echo "::error::No installer ending in $ending; the release stays a draft."; missing=1; }
+          done
+          test -z "${missing:-}"
+          (cd all && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+          gh release upload "$TAG" all/SHA256SUMS --clobber
+          gh release edit "$TAG" --draft=false --latest
+          gh release view "$TAG" --json url --jq .url

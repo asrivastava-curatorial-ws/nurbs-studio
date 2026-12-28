@@ -1,0 +1,18 @@
+command [True 1 True 5 False True True False]
+result [NoSuchCommand 4]
+Box: The box would be flat.
+failing [False Null Box 3]
+boxcommand [True 24 Box 0]
+modes [False True True False True True False False True True True]
+meter [True 0 True]
+views [[Top Front Right Perspective] True False True Front Null]
+current [Top True False Top Perspective Perspective Null]
+projection [2 2 1 False 1 2]
+camera [[[125 0 0] [0 0 0]] [125 0 0] [0 0 0] [0 0 1] 50 30 [[125 0 0] [0 1 0] [0 0 1] [1 0 0]]]
+movecamera [[125 0 0] [0 20 0] [0 0 0] [0 0 5] [0 0 100] [0 0 99] [0 20 0]]
+cplane [[[0 0 0] [1 0 0] [0 1 0] [0 0 1]] [[0 0 0] [1 0 0] [0 1 0] [0 0 1]] [1 0 0] [1 0 0] Null]
+display [shaded shaded wireframe wireframe rendered shaded Null [wireframe shaded rendered ghosted xray technical pen arctic] Null]
+grid True
+zoomselected [Null True True]
+namedviews [[] Hero [Hero] [0 20 0] Hero [0 20 0] Null True False []]
+namedcplanes [[] Wall [Wall] [1 0 0] Null [1 0 0] Wall [1 0 0] Null True False]

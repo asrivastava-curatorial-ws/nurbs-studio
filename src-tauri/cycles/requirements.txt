@@ -1,0 +1,18 @@
+# The render engine packed with NURBS Studio: Blender's own engine module (Cycles) and what it
+# needs, each pinned to the files PyPI serves for Linux x64, Windows x64 and macOS arm64.
+# Installed by scripts/fetch-cycles.mjs with pip's --require-hashes, so nothing else can be put in.
+bpy==5.2.6 \
+    --hash=sha256:8b84fe817b768d90c6065fdb89d6010807e50094b90d6ced3cb863b9567f7cbf \
+    --hash=sha256:347073d1b52e2103d699334912a03c9bbe5f3eb8543096d89ade308d4e6eeda4 \
+    --hash=sha256:05ae3bd1dde0b5b18d35495fc7e8b0d68e26000ee26e5282f315d6a43b523a5d
+numpy==2.5.5 \
+    --hash=sha256:824025655df929268bfe6b47ed91a00d14209a6f760847cf150be446829e1ce4 \
+    --hash=sha256:e0608d1585557b68dcb6a70a41654f7536567960afad79d91752d2863b242b68 \
+    --hash=sha256:e0cf407a83118faf0463ade48a4533982f1737c7c58aac29e08855f7d9ad2977 \
+    --hash=sha256:7e71ac4284c700afa654e2d15b1b174166710dca932f24045e5dc92001b5bda0
+cattrs==26.2.1 \
+    --hash=sha256:a12aaa3453dc8f633a815293179f08b7421ed18d2575c459c3c736f840beac24
+attrs==26.1.0 \
+    --hash=sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309
+typing-extensions==4.16.0 \
+    --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8

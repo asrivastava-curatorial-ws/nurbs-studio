@@ -1,0 +1,16 @@
+Walls True Color [A=255, R=200, G=40, B=40] 200
+Walls::Doors Walls ['Walls::Doors']
+Walls True True
+Color [A=255, R=0, G=0, B=255] 1 True
+3 True Dots
+True ['maker'] Abhisht
+3 3 False 3
+2,5,0 True 2,5,1
+True 5,0,0
+Post True True 10,0,0 1 False
+True True True True True True
+HALL 3 2.0 True
+Here 1,1,1
+3 5 None
+42 millimeter 0.001
+The script ran: 5 objects made.

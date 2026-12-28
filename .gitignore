@@ -1,0 +1,14 @@
+node_modules
+dist
+test-results
+playwright-report
+src-tauri/target
+src-tauri/gen
+*.log
+.DS_Store
+public/pyodide
+src-tauri/resources/cycles/*
+!src-tauri/resources/cycles/README.txt
+build
+__pycache__
+*.tsbuildinfo

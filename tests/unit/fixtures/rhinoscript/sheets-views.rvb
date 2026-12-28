@@ -1,0 +1,34 @@
+' Layouts with their details; views, their titles, axes and wallpapers; and questions of the window.
+Dim s, d, d2, a, x, m, b, i, c0, c1
+
+' ---- sheets
+a = Rhino.AddLine(Array(0,0,0), Array(50,20,0))
+s = Rhino.AddLayout("Plan", Array(420, 297))
+P "layout", Array(Rhino.IsLayout("plan"), Rhino.IsLayout(s), Rhino.IsLayout("Top"), Rhino.IsLayout("Nowhere"), Rhino.AddLayout("Plan"), Rhino.IsLayout(Rhino.AddLayout()))
+d = Rhino.AddDetail(s, Array(20, 30), Array(220, 180), "Seen from above", 1)
+d2 = Rhino.AddDetail("Plan", Array(230, 30), Array(400, 180), , 7)
+P "details", Array(Rhino.IsDetail(s, d), Rhino.IsDetail("Plan", "Perspective"), Rhino.IsDetail("Plan", "Left"), Rhino.CurrentDetail("Plan"), Rhino.CurrentDetail("Plan", d), Rhino.CurrentDetail("Plan"), Rhino.CurrentDetail("Plan", , False) = d)
+P "scale", Array(Rhino.DetailScale(d) > 0, Rhino.DetailScale(d, 100, 20) > 0, Rhino.DetailScale(d), Rhino.DetailLock(d), Rhino.DetailLock(d, True), Rhino.DetailLock(d), Rhino.DetailScale(d, 100, 50), Rhino.DetailScale(d))
+P "paper", Array(Rhino.ObjectLayout(a), Rhino.ObjectLayout(a, "Plan"), Rhino.ObjectLayout(a), Rhino.ObjectLayout(a, , False) = s, Rhino.IsObject(a), Rhino.ObjectLayout(a, Null), Rhino.ObjectLayout(a), Rhino.IsObject(a))
+
+' ---- views
+P "titles", Array(Rhino.RenameView("Top", "Plan view"), Rhino.IsView("Plan view"), Rhino.ViewNames()(0), Rhino.RenameView("Plan view", "Top"), Rhino.IsViewTitleVisible("Top"), Rhino.ShowViewTitle("Top", False), Rhino.IsViewTitleVisible("Top"))
+P "axes", Array(Rhino.ShowGridAxes("Top"), Rhino.ShowGridAxes("Top", False), Rhino.ShowGridAxes("Top"), Rhino.ShowGridAxes("Front"), Rhino.ShowWorldAxes("Front", False), Rhino.ShowWorldAxes("Front"), Rhino.ShowGrid("Top"), Rhino.ShowGrid("Top", False), Rhino.ShowGrid("Top"))
+Rhino.CurrentView "Perspective"
+P "max", Array(Rhino.IsViewMaximized(), Rhino.MaximizeRestoreView("Perspective"), Rhino.IsViewMaximized("Perspective"), Rhino.IsViewMaximized("Top"), Rhino.MaximizeRestoreView(), Rhino.IsViewMaximized())
+Rhino.ViewCameraTarget "Perspective", Array(10,0,0), Array(0,0,0)
+P "rotate", Array(Rhino.RotateView("Perspective", 0, 90), Rhino.ViewCamera("Perspective"), Rhino.ViewTarget("Perspective"), Rhino.RotateView("Perspective", 1, 90), Rhino.ViewCamera("Perspective"), Rhino.RotateView("Perspective", 9, 90))
+P "camera", Array(Rhino.RotateCamera("Perspective", 1, 90), Rhino.ViewCamera("Perspective"), Rhino.ViewTarget("Perspective"), Rhino.TiltView("Perspective", 0, 90), Rhino.TiltView("Perspective", 3, 90))
+P "size", Array(Rhino.ViewSize("Top"), Rhino.ViewNearCorners("Top"), Rhino.XformScreenToWorld(Array(10, 20), "Top"), Rhino.XformScreenToWorld(Array(10, 20), "Top", True), Rhino.ViewSpeedTest("Top", 5))
+i = Rhino.ViewDisplayModeId("Rendered")
+P "modes", Array(Len(i), Rhino.ViewDisplayModeName(i), Rhino.ViewDisplayMode("Top", i), Rhino.ViewDisplayMode("Top"), Rhino.ViewDisplayModeId("Cartoon"))
+
+' ---- asked for
+m = Rhino.AddMesh(Array(Array(0,0,0), Array(1,0,0), Array(1,1,0), Array(0,1,0), Array(2,0,0), Array(2,1,0)), Array(Array(0,1,2,3), Array(1,4,5,2)))
+P "faces", Array(Rhino.GetMeshFaces(m, "Faces"), Rhino.GetMeshVertices(m, "Corners", 1, 2))
+b = Rhino.AddBox(Array(Array(0,0,0), Array(2,0,0), Array(2,3,0), Array(0,3,0), Array(0,0,4), Array(2,0,4), Array(2,3,4), Array(0,3,4)))
+x = Rhino.GetEdgeCurves("Edges", 1, 2)
+P "edges", Array(UBound(x) + 1, Rhino.IsLine(x(0)(0)), x(0)(1) = b, Rhino.Distance(x(0)(2), Rhino.CurveMidPoint(x(0)(0))))
+P "layers", Array(Rhino.GetLayers("Which"), UBound(Rhino.GetLayers("Which")) + 1, Rhino.GetLayers("Which", True), Rhino.IsLayer("Fresh"))
+P "menu", Array(Rhino.PopupMenu(Array("Cut", "Copy the lot", "", "Paste"), Array(1, 2, 0, 0)), Rhino.PopupMenu(Array("Cut"), Array(1)), Rhino.PopupMenu(Array("Cut")))
+P "cursor", Rhino.GetCursorPos()

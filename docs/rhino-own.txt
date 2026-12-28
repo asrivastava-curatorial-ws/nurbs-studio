@@ -1,0 +1,12 @@
+# Commands of Rhino 8 that NURBS Studio does not have, and why.
+# They belong to Rhino's own accounts, plugins and hardware, or have nothing here to act on.
+
+AttachGHSData: reads the files of GHS, a program for the stability of ships.
+CheckInLicense, CheckOutLicense, Login, Logout: Rhino's licences and accounts. NURBS Studio has none.
+GetIssueState: asks McNeel's list of issues.
+DownloadLibraryTextures: McNeel's own library of textures.
+MigratePlugins, PackageManager: fetch plugins from McNeel's server and carry them from one Rhino to the next. NURBS Studio asks no server: PlugInManager takes .rhp, .gha and .yak files that are on this computer.
+GrasshopperDeveloperSettings, GrasshopperFolders, GrasshopperGetSDKDocumentation, GrasshopperIgnorePlugin, GrasshopperLoadOneByOne: settings for Grasshopper's own .NET plugins.
+DigBeep, DigCalibrate, DigCamera, DigClick, DigDisconnect, DigLine, DigPause, DigScale, DigSection, DigSketch, Digitize: a digitizing arm on the desk (MicroScribe, FARO, Romer), through its maker's driver.
+Run: starts any program of the computer. Macros, plugins and scripts taken from others could do harm with it.
+ClearAnalysisMeshes, RebuildMeshNormals, TriangulateRenderMeshes: put right things that Rhino keeps with objects. Here analysis meshes are not kept, normals are worked out as they are drawn, and render meshes are triangles already.

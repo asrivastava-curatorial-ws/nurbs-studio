@@ -1,0 +1,26 @@
+"""What is only reckoned: vectors, planes, transformations and colours."""
+import math
+import rhinoscriptsyntax as rs
+
+a = rs.VectorCreate((4, 5, 6), (1, 1, 1))
+print(a, rs.VectorLength((3, 4, 0)), rs.VectorUnitize((0, 0, 5)), rs.VectorUnitize((0, 0, 0)))
+print(a.X, a[1], a + rs.CreateVector(1, 0, 0), a * 2, rs.VectorAngle((1, 0, 0), (0, 1, 0)))
+print(rs.VectorCrossProduct((1, 0, 0), (0, 1, 0)), rs.VectorRotate((1, 0, 0), 90, (0, 0, 1)).EpsilonEquals(rs.CreateVector(0, 1, 0), 1e-12))
+p = rs.PointAdd((1, 2, 3), (1, 1, 1))
+print(p, p.X + p.Y, rs.Distance(p, (2, 3, 0)), rs.Distance((0, 0, 0), [(1, 0, 0), (0, 2, 0)]))
+print(rs.PointArrayClosestPoint([(0, 0, 0), (5, 0, 0), (9, 0, 0)], (6, 1, 0)), rs.Distance(rs.Polar((0, 0, 0), 90, 2), (0, 2, 0)) < 1e-12)
+plane = rs.PlaneFromNormal((0, 0, 1), (0, 0, 1))
+print(plane.Origin, plane.Normal, rs.DistanceToPlane(plane, (5, 5, 4)), rs.PlaneClosestPoint(plane, (5, 5, 4)))
+print(rs.PlaneEquation(plane), rs.EvaluatePlane(plane, (2, 3)))
+move = rs.XformTranslation((1, 2, 3))
+print(rs.PointTransform((0, 0, 0), move), move[0, 3], rs.XformInverse(move)[1, 3])
+both = rs.XformMultiply(move, rs.XformScale(2))
+print(rs.PointTransform((1, 1, 1), both), rs.PointArrayTransform([(1, 0, 0), (0, 1, 0)], both)[1])
+colour = rs.CreateColor(255, 128, 0)
+print(colour, colour.R, colour.G, tuple(colour)[:3], rs.ColorAdjustLuma((100, 100, 100), 0) == (100, 100, 100))
+print([round(x, 4) for x in rs.ColorRGBToHLS((255, 0, 0))], rs.ColorRedValue((12, 0, 0)))
+print(rs.CullDuplicateNumbers([1, 1, 2.5]), rs.SortPoints([(2, 0, 0), (1, 5, 0)])[0], rs.CullDuplicatePoints([(0, 0, 0), (0, 0, 0), (1, 0, 0)])[1])
+print(rs.Angle((0, 0, 0), (1, 1, 0))[0], rs.LineLineIntersection(((0, 0, 0), (1, 0, 0)), ((5, -1, 0), (5, 1, 0)))[0])
+meet = rs.PlanePlaneIntersection(rs.WorldXYPlane(), rs.WorldYZPlane())
+print(type(meet).__name__, abs(meet.Direction * rs.CreateVector(1, 0, 1)) < 1e-12)
+print(rs.IsVectorParallelTo((1, 0, 0), (-2, 0, 0)), rs.Str2Pt("1,2,3"))

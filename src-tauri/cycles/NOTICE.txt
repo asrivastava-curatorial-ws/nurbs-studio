@@ -1,0 +1,27 @@
+The render engine
+=================
+
+What is in this folder is not part of NURBS Studio. It is a program of its own, which NURBS
+Studio starts and hands a scene and a script to, through files; it can be replaced or taken away.
+
+site/bpy          Blender as a Python module, with the render engine Cycles
+                  Version 5.2.6, unchanged, as the Blender Foundation publishes it:
+                  https://pypi.org/project/bpy/5.2.6/
+                  Copyright the Blender Foundation and the Blender authors.
+                  GNU General Public License, version 3 (GPL-3.0.txt beside this file);
+                  Cycles by itself is under the Apache License 2.0.
+                  Its source code: https://download.blender.org/source/ (blender-5.2.6.tar.xz)
+                  and https://projects.blender.org/blender/blender (tag v5.2.6).
+
+python            CPython 3.13, as built by the project python-build-standalone:
+                  https://github.com/astral-sh/python-build-standalone (release 20261215)
+                  Python Software Foundation License; the licences of the libraries built into
+                  it are listed at https://gregoryszorc.com/docs/python-build-standalone/main/
+
+site/numpy        numpy 2.5.5, BSD 3-Clause         https://github.com/numpy/numpy
+site/attrs        attrs 26.1.0, MIT                 https://github.com/python-attrs/attrs
+site/cattrs       cattrs 26.2.1, MIT                https://github.com/python-attrs/cattrs
+site/typing_extensions.py  4.16.0, PSF-2.0               https://github.com/python/typing_extensions
+                  The licence texts of these four are in site/*.dist-info/licenses.
+
+engine.py         a few lines of NURBS Studio's own, MIT licence

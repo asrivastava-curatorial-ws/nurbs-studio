@@ -1,0 +1,23 @@
+closest sphere [5 0 0]
+normal sphere [1 0 0]
+closest from inside [5 0 0]
+normal from inside [1 0 0]
+closest at pole [0 0 5]
+normal at pole [0 0 1]
+on sphere True
+on sphere near False
+in sphere True
+in sphere just True
+out sphere just True
+out sphere False
+on counts True
+on strictly False
+in strictly True
+in with tol True
+in box True
+out box False
+pull box [[11 1 2] [11 1 2] [12 2 1]]
+pull cyl [[23 0 5] [20 0 10]]
+closest object is the cylinder True
+closest object point [17.0583 0.5883 1]
+not a solid Null

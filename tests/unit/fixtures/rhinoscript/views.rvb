@@ -1,0 +1,32 @@
+' Running commands; the modes of the program; the views.
+Dim made
+P "command", Array(Rhino.Command("_Circle 0,0,0 5"), UBound(Rhino.LastCreatedObjects()) + 1, Rhino.IsCircle(Rhino.FirstObject()), Rhino.CircleRadius(Rhino.LastCreatedObjects()(0)), Rhino.Command("NoSuchCommand 1 2"), Rhino.IsCommand("Circle"), Rhino.IsCommand("_Circle"), Rhino.IsCommand("Nonsense"))
+P "result", Array(Rhino.LastCommandName(), Rhino.LastCommandResult())
+P "failing", Array(Rhino.Command("Box 0,0,0 1,1,0 0"), Rhino.LastCreatedObjects(), Rhino.LastCommandName(), Rhino.LastCommandResult())
+' A command draws in the construction plane; Rhino's own methods always work in the world.
+P "boxcommand", Array(Rhino.Command("Box 0,0,0 2,3,0 4"), Rhino.SurfaceVolume(Rhino.FirstObject())(0), Rhino.LastCommandName(), Rhino.LastCommandResult())
+P "modes", Array(Rhino.Ortho(True), Rhino.Ortho(), Rhino.Ortho(False), Rhino.Ortho(), Rhino.Osnap(True), Rhino.Osnap(), Rhino.Planar(False), Rhino.Planar(), Rhino.Snap(True), Rhino.Snap(), Rhino.Snap(False))
+P "meter", Array(Rhino.StatusBarProgressMeterShow("Working", 0, 10), Rhino.StatusBarProgressMeterUpdate(5), IsEmpty(Rhino.StatusBarProgressMeterHide()))
+Rhino.Sleep 5
+
+P "views", Array(Rhino.ViewNames(), Rhino.IsView("Top"), Rhino.IsView("Side"), Rhino.IsViewPerspective("Perspective"), Rhino.ViewTitle("Front"), Rhino.ViewTitle("Nowhere"))
+Rhino.CurrentView "Top"
+P "current", Array(Rhino.CurrentView(), Rhino.IsViewCurrent("Top"), Rhino.IsViewCurrent("Front"), Rhino.CurrentView("Perspective"), Rhino.CurrentView(), Rhino.ViewTitle(), Rhino.CurrentView("Nowhere"))
+P "projection", Array(Rhino.ViewProjection("Perspective"), Rhino.ViewProjection("Perspective", 1), Rhino.ViewProjection("Perspective"), Rhino.IsViewPerspective("Perspective"), Rhino.ViewProjection("Perspective", 2), Rhino.ViewProjection("Perspective"))
+Rhino.ViewCameraTarget , Array(20,0,0), Array(0,0,0)
+Rhino.ViewCameraUp , Array(0,0,2)
+Rhino.ViewCameraLens , 50
+Rhino.ViewRadius , 30
+P "camera", Array(Rhino.ViewCameraTarget(), Rhino.ViewCamera(), Rhino.ViewTarget(), Rhino.ViewCameraUp(), Rhino.ViewCameraLens(), Rhino.ViewRadius(), Rhino.ViewCameraPlane())
+P "movecamera", Array(Rhino.ViewCamera(, Array(0,20,0)), Rhino.ViewCamera(), Rhino.ViewTarget(, Array(0,0,5)), Rhino.ViewTarget(), Rhino.ViewCamera("Top", Array(0,0,99)), Rhino.ViewCamera("Top"), Rhino.ViewCamera())
+P "cplane", Array(Rhino.ViewCPlane("Top"), Rhino.ViewCPlane("Top", Rhino.WorldYZPlane()), Rhino.ViewCPlane("Top")(3), Rhino.ViewCPlane("Top", Rhino.WorldXYPlane())(3), Rhino.ViewCPlane("Nowhere"))
+Rhino.ViewDisplayMode , "shaded"
+P "display", Array(Rhino.ViewDisplayMode(), Rhino.ViewDisplayMode(, "wireframe"), Rhino.ViewDisplayMode(), Rhino.ViewDisplayMode(, 2), Rhino.ViewDisplayMode(), Rhino.ViewDisplayModeName(1), Rhino.ViewDisplayModeName(99), Rhino.ViewDisplayModes(), Rhino.ViewDisplayMode(, "glowing"))
+P "grid", Rhino.ShowGrid(, False)
+Rhino.ZoomExtents
+Rhino.ZoomExtents "Top", True
+Rhino.ZoomBoundingBox Array(Array(0,0,0), Array(1,1,1))
+P "zoomselected", Array(Rhino.ZoomSelected(), Rhino.SelectObject(Rhino.FirstObject()), IsEmpty(Rhino.ZoomSelected()))
+P "namedviews", Array(Rhino.NamedViews(), Rhino.AddNamedView("Hero"), Rhino.NamedViews(), Rhino.ViewCamera(, Array(1,1,1)), Rhino.RestoreNamedView("Hero"), Rhino.ViewCamera(), Rhino.RestoreNamedView("Villain"), Rhino.DeleteNamedView("Hero"), Rhino.DeleteNamedView("Hero"), Rhino.NamedViews())
+Rhino.ViewCPlane "Top", Rhino.WorldYZPlane()
+P "namedcplanes", Array(Rhino.NamedCPlanes(), Rhino.AddNamedCPlane("Wall", "Top"), Rhino.NamedCPlanes(), Rhino.NamedCPlane("Wall")(3), Rhino.NamedCPlane("Roof"), Rhino.ViewCPlane("Top", Rhino.WorldXYPlane())(3), Rhino.RestoreNamedCPlane("Wall", "Top"), Rhino.ViewCPlane("Top")(3), Rhino.RestoreNamedCPlane("Roof"), Rhino.DeleteNamedCPlane("Wall"), Rhino.DeleteNamedCPlane("Wall"))

@@ -1,0 +1,32 @@
+add [11 22 33]
+sub [-9 -18 -27]
+scale [2 4 6]
+div [1 2 3]
+div0 Null
+cmp [True False True]
+xf [[1 0 0 1] [0 1 0 0] [0 0 1 0] [0 0 0 1]]
+ptx [2 2 3]
+ptsx [[1 0 0] [2 1 1]]
+closest 1
+coplanar [True False]
+bbox [[0 0 0] [2 0 0] [2 3 0] [0 3 0] [0 0 4] [2 0 4] [2 3 4] [0 3 4]]
+bboxyz [[0 0 0] [3 0 0] [3 4 0] [0 4 0] [0 0 2] [3 0 2] [3 4 2] [0 4 2]]
+vcreate [4 3 2]
+vadd [1 1 0]
+vsub [1 -1 0]
+vscale [-1 -2 -3]
+vdiv [1 2 3]
+vlen 5
+vunit [0.6 0.8 0]
+vunit0 Null
+vrev [-1 2 -3]
+vdot [32 32]
+vcross [0 0 1]
+vangle 45
+vcompare [0 -1 1]
+vrot [0 1 0]
+vxf [1 0 0]
+par [1 -1 0]
+perp [True False]
+tiny [True False True]
+forms [[2 3 3] 5]

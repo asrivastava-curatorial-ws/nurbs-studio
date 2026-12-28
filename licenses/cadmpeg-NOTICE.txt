@@ -1,0 +1,11 @@
+cadmpeg reads files of other CAD programs and writes them as STEP. NURBS Studio runs it as it is
+published (npm package cadmpeg.wasm 0.1.0, built by its author from cadmpeg 0.6.10), as a program
+of its own inside a worker, which is given one file and gives one back.
+
+Source: https://github.com/cadmpeg/cadmpeg and https://github.com/falue/cadmpeg.wasm
+Licence: Apache License 2.0; its text stands with the package cadmpeg.wasm in this list.
+
+NURBS Studio also uses @margoengine/brep 1.0.1 (Apache License 2.0) for Parasolid files, with a
+small change of its own: files with fields added by newer versions of Parasolid, or with fields of
+the program that wrote them, are read too. The change stands in the source as
+patches/@margoengine__brep@1.0.1.patch.
